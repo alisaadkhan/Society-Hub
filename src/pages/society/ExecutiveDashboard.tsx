@@ -2,33 +2,45 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { PKRAmount } from "@/components/PKRAmount";
 import { StatusBadge } from "@/components/StatusBadge";
-import { Wallet, GitPullRequest, Users } from "lucide-react";
+import { Wallet, GitPullRequest, Users, Calendar, CheckCircle2, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
+import { format } from "date-fns";
+import { toast } from "sonner";
 
 export default function ExecutiveDashboard() {
   const { profile } = useAuth();
   const [stats, setStats] = useState({ members: 0, pending: 0, budgets: 0 });
   const [recentBudgets, setRecentBudgets] = useState<any[]>([]);
+  const [pendingEvents, setPendingEvents] = useState<any[]>([]);
   const [society, setSociety] = useState<any>(null);
 
-  useEffect(() => {
+  const load = async () => {
     if (!profile?.society_id) return;
-    (async () => {
-      const sid = profile.society_id!;
-      const [m, p, b, soc, rb] = await Promise.all([
-        supabase.from("profiles").select("*", { count: "exact", head: true }).eq("society_id", sid),
-        supabase.from("join_requests").select("*", { count: "exact", head: true }).eq("society_id", sid).eq("status","PENDING"),
-        supabase.from("budgets").select("*", { count: "exact", head: true }).eq("society_id", sid),
-        supabase.from("societies").select("*").eq("id", sid).maybeSingle(),
-        supabase.from("budgets").select("*").eq("society_id", sid).order("updated_at", { ascending: false }).limit(5),
-      ]);
-      setStats({ members: m.count ?? 0, pending: p.count ?? 0, budgets: b.count ?? 0 });
-      setSociety(soc.data);
-      setRecentBudgets(rb.data ?? []);
-    })();
-  }, [profile?.society_id]);
+    const sid = profile.society_id;
+    const [m, p, b, soc, rb, pe] = await Promise.all([
+      supabase.from("profiles").select("*", { count: "exact", head: true }).eq("society_id", sid),
+      supabase.from("join_requests").select("*", { count: "exact", head: true }).eq("society_id", sid).eq("status","PENDING"),
+      supabase.from("budgets").select("*", { count: "exact", head: true }).eq("society_id", sid),
+      supabase.from("societies").select("*").eq("id", sid).maybeSingle(),
+      supabase.from("budgets").select("*").eq("society_id", sid).order("updated_at", { ascending: false }).limit(5),
+      supabase.from("events").select("*").eq("society_id", sid).eq("status","PROPOSED").order("event_date"),
+    ]);
+    setStats({ members: m.count ?? 0, pending: p.count ?? 0, budgets: b.count ?? 0 });
+    setSociety(soc.data);
+    setRecentBudgets(rb.data ?? []);
+    setPendingEvents(pe.data ?? []);
+  };
+  useEffect(() => { load(); }, [profile?.society_id]);
+
+  const decideEvent = async (id: string, status: "APPROVED" | "CANCELLED") => {
+    const { error } = await supabase.from("events").update({ status }).eq("id", id);
+    if (error) return toast.error(error.message);
+    toast.success(status === "APPROVED" ? "Event approved" : "Event rejected");
+    load();
+  };
 
   return (
     <div className="space-y-6">
@@ -50,6 +62,26 @@ export default function ExecutiveDashboard() {
           <Link to="/society/budgets" className="font-display text-3xl font-bold hover:text-primary">{stats.budgets}</Link>
         </Card>
       </div>
+
+      <Card className="surface-card p-5">
+        <div className="font-semibold mb-3 flex items-center gap-2"><Calendar className="h-4 w-4 text-status-review" />Pending event proposals</div>
+        <div className="space-y-2">
+          {pendingEvents.map((e) => (
+            <div key={e.id} className="flex items-center justify-between rounded-lg p-3 hover:bg-muted/40 gap-4 flex-wrap">
+              <div className="min-w-0">
+                <Link to={`/society/events/${e.id}`} className="font-medium hover:text-primary">{e.name}</Link>
+                <div className="text-xs text-muted-foreground">{format(new Date(e.event_date), "PP p")} · {e.location ?? "—"}</div>
+              </div>
+              <div className="flex items-center gap-2">
+                <PKRAmount value={e.budget_allocated} />
+                <Button size="sm" onClick={() => decideEvent(e.id, "APPROVED")}><CheckCircle2 className="h-4 w-4 mr-1" />Approve</Button>
+                <Button size="sm" variant="destructive" onClick={() => decideEvent(e.id, "CANCELLED")}><XCircle className="h-4 w-4 mr-1" />Reject</Button>
+              </div>
+            </div>
+          ))}
+          {pendingEvents.length === 0 && <div className="text-sm text-muted-foreground py-3 text-center">No pending events</div>}
+        </div>
+      </Card>
 
       <Card className="surface-card p-5">
         <div className="font-semibold mb-3">Recent budgets</div>
