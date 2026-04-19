@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
+  Calendar, Kanban, ScanLine,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -21,6 +22,8 @@ const NAV: NavItem[] = [
 
   { to: "/society/executive",       label: "Executive",        icon: LayoutDashboard,  allow: ["PRESIDENT","VP"] },
   { to: "/society/budgets",         label: "Budgets",          icon: Wallet,           allow: ["PRESIDENT","VP","ACCOUNTANT"] },
+  { to: "/society/events",          label: "Events",           icon: Calendar,         allow: ["PRESIDENT","VP","EVENT_MANAGER"] },
+  { to: "/society/tasks",           label: "Tasks",            icon: Kanban,           allow: ["PRESIDENT","VP","SECRETARY","EVENT_MANAGER"] },
   { to: "/society/roles",           label: "Manage Roles",     icon: UserCog,          allow: ["PRESIDENT","VP"] },
   { to: "/society/requests",        label: "Join Requests",    icon: GitPullRequest,   allow: ["PRESIDENT","VP"] },
 
@@ -28,7 +31,8 @@ const NAV: NavItem[] = [
   { to: "/society/transactions",    label: "Ledger",           icon: Receipt,          allow: ["ACCOUNTANT"] },
   { to: "/society/reports",         label: "Reports",          icon: FileSpreadsheet,  allow: ["ACCOUNTANT"] },
 
-  { to: "/member",                  label: "My Society",       icon: Users,            allow: ["MEMBER","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","INTERN","PRESIDENT","VP","ACCOUNTANT"] },
+  { to: "/scan",                    label: "Scan QR",          icon: ScanLine,         allow: ["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","ACCOUNTANT","MEDIA_HEAD","MEMBER"] },
+  { to: "/member",                  label: "My Society",       icon: Users,            allow: ["MEMBER","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","PRESIDENT","VP","ACCOUNTANT"] },
 ];
 
 export const AppShell = () => {

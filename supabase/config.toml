@@ -2,3 +2,9 @@ project_id = "pwbkzgdzyludcikasizj"
 
 [functions.log-login]
 verify_jwt = false
+
+[functions.mark-attendance]
+verify_jwt = false
+
+[functions.propose-event]
+verify_jwt = false

@@ -1,15 +1,17 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/hooks/useAuth";
+import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
+import { InternShell } from "@/components/InternShell";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 import AuthPage from "./pages/Auth";
 import Onboarding from "./pages/Onboarding";
+import Scan from "./pages/Scan";
 
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import SocietyRegistry from "./pages/admin/SocietyRegistry";
@@ -23,10 +25,22 @@ import ManageRoles from "./pages/society/ManageRoles";
 import JoinRequests from "./pages/society/JoinRequests";
 import TransactionLedger from "./pages/society/TransactionLedger";
 import FiscalReports from "./pages/society/FiscalReports";
+import EventsList from "./pages/society/EventsList";
+import EventDetail from "./pages/society/EventDetail";
+import TaskBoard from "./pages/society/TaskBoard";
 
+import InternTasks from "./pages/intern/InternTasks";
 import MemberDashboard from "./pages/MemberDashboard";
 
 const queryClient = new QueryClient();
+
+// Choose shell based on whether user is purely an Intern.
+const ShellSwitch = () => {
+  const { roles, loading } = useAuth();
+  if (loading) return null;
+  const onlyIntern = roles.length > 0 && roles.every((r) => r === "INTERN");
+  return onlyIntern ? <InternShell /> : <AppShell />;
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -37,8 +51,9 @@ const App = () => (
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
+            <Route path="/scan" element={<ProtectedRoute><Scan /></ProtectedRoute>} />
 
-            <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
+            <Route element={<ProtectedRoute><ShellSwitch /></ProtectedRoute>}>
               <Route path="/" element={<Index />} />
 
               {/* Admin */}
@@ -51,6 +66,9 @@ const App = () => (
               <Route path="/society/executive" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ExecutiveDashboard /></ProtectedRoute>} />
               <Route path="/society/budgets" element={<ProtectedRoute allow={["PRESIDENT","VP","ACCOUNTANT"]}><BudgetsList /></ProtectedRoute>} />
               <Route path="/society/budgets/:id" element={<ProtectedRoute allow={["PRESIDENT","VP","ACCOUNTANT"]}><BudgetWorkspace /></ProtectedRoute>} />
+              <Route path="/society/events" element={<ProtectedRoute allow={["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><EventsList /></ProtectedRoute>} />
+              <Route path="/society/events/:id" element={<ProtectedRoute allow={["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><EventDetail /></ProtectedRoute>} />
+              <Route path="/society/tasks" element={<ProtectedRoute allow={["PRESIDENT","VP","SECRETARY","EVENT_MANAGER"]}><TaskBoard /></ProtectedRoute>} />
               <Route path="/society/roles" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ManageRoles /></ProtectedRoute>} />
               <Route path="/society/requests" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><JoinRequests /></ProtectedRoute>} />
 
@@ -58,6 +76,10 @@ const App = () => (
               <Route path="/society/finance" element={<ProtectedRoute allow={["ACCOUNTANT"]}><BudgetsList /></ProtectedRoute>} />
               <Route path="/society/transactions" element={<ProtectedRoute allow={["ACCOUNTANT"]}><TransactionLedger /></ProtectedRoute>} />
               <Route path="/society/reports" element={<ProtectedRoute allow={["ACCOUNTANT"]}><FiscalReports /></ProtectedRoute>} />
+
+              {/* Intern */}
+              <Route path="/intern/tasks" element={<ProtectedRoute allow={["INTERN"]}><InternTasks /></ProtectedRoute>} />
+              <Route path="/intern" element={<Navigate to="/intern/tasks" replace />} />
 
               {/* Member */}
               <Route path="/member" element={<MemberDashboard />} />

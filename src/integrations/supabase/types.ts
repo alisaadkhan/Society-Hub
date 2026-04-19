@@ -183,6 +183,94 @@ export type Database = {
           },
         ]
       }
+      event_attendance: {
+        Row: {
+          event_id: string
+          id: string
+          scanned_at: string
+          user_id: string
+        }
+        Insert: {
+          event_id: string
+          id?: string
+          scanned_at?: string
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          id?: string
+          scanned_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_attendance_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          attendance_count: number
+          budget_allocated: number
+          created_at: string
+          created_by: string | null
+          description: string | null
+          event_date: string
+          id: string
+          location: string | null
+          name: string
+          poster_url: string | null
+          qr_token: string
+          society_id: string
+          status: Database["public"]["Enums"]["event_status"]
+          updated_at: string
+        }
+        Insert: {
+          attendance_count?: number
+          budget_allocated?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          event_date: string
+          id?: string
+          location?: string | null
+          name: string
+          poster_url?: string | null
+          qr_token?: string
+          society_id: string
+          status?: Database["public"]["Enums"]["event_status"]
+          updated_at?: string
+        }
+        Update: {
+          attendance_count?: number
+          budget_allocated?: number
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          event_date?: string
+          id?: string
+          location?: string | null
+          name?: string
+          poster_url?: string | null
+          qr_token?: string
+          society_id?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "events_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       join_requests: {
         Row: {
           created_at: string
@@ -306,6 +394,66 @@ export type Database = {
           },
         ]
       }
+      tasks: {
+        Row: {
+          assignee_id: string | null
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          event_id: string | null
+          id: string
+          priority: Database["public"]["Enums"]["task_priority"]
+          society_id: string
+          status: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          event_id?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          society_id: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          event_id?: string | null
+          id?: string
+          priority?: Database["public"]["Enums"]["task_priority"]
+          society_id?: string
+          status?: Database["public"]["Enums"]["task_status"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       transactions: {
         Row: {
           amount: number
@@ -425,6 +573,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      increment_attendance: { Args: { _event_id: string }; Returns: undefined }
     }
     Enums: {
       app_role:
@@ -444,8 +593,16 @@ export type Database = {
         | "PENDING_ADMIN"
         | "APPROVED"
         | "REJECTED"
+      event_status:
+        | "DRAFT"
+        | "PROPOSED"
+        | "APPROVED"
+        | "COMPLETED"
+        | "CANCELLED"
       join_request_status: "PENDING" | "APPROVED" | "REJECTED"
       society_status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED"
+      task_priority: "LOW" | "MEDIUM" | "HIGH"
+      task_status: "TODO" | "IN_PROGRESS" | "DONE"
       transaction_type: "DEBIT" | "CREDIT"
     }
     CompositeTypes: {
@@ -593,8 +750,11 @@ export const Constants = {
         "APPROVED",
         "REJECTED",
       ],
+      event_status: ["DRAFT", "PROPOSED", "APPROVED", "COMPLETED", "CANCELLED"],
       join_request_status: ["PENDING", "APPROVED", "REJECTED"],
       society_status: ["PENDING_APPROVAL", "ACTIVE", "SUSPENDED"],
+      task_priority: ["LOW", "MEDIUM", "HIGH"],
+      task_status: ["TODO", "IN_PROGRESS", "DONE"],
       transaction_type: ["DEBIT", "CREDIT"],
     },
   },
