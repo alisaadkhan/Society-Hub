@@ -116,7 +116,7 @@ export default function TaskBoard() {
     const task = tasks.find((t) => t.id === taskId);
     if (!task || task.status === overId) return;
     setTasks((prev) => prev.map((t) => t.id === taskId ? { ...t, status: overId as Task["status"] } : t));
-    const { error } = await supabase.from("tasks").update({ status: overId }).eq("id", taskId);
+    const { error } = await supabase.from("tasks").update({ status: overId as Task["status"] }).eq("id", taskId);
     if (error) { toast.error(error.message); load(); }
   };
 
