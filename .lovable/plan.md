@@ -1,79 +1,62 @@
 
-## Multi-Tenant University Society Management System — Phase 1
+## Phase 2 — Events, Attendance & Tasks
 
-A dark, modern dashboard SaaS for universities to manage societies, with full role-based access, budget workflow, and finance tooling. Phase 1 covers Foundation + Budget + Finance. Events/QR/Kanban/audit-heatmap come in later phases.
+Builds on the existing foundation. Adds the Event Manager and Intern roles' core workflows.
 
-### Stack
-- React + TypeScript + Vite + Tailwind + shadcn/ui (dark theme, slate surfaces with a vibrant indigo/violet accent and gold/green/grey role badges).
-- Lovable Cloud (Supabase) for Postgres, Auth (email/password), Edge Functions, Storage, RLS.
-- `xlsx` library for ledger export, `jspdf` for the read-only annual report.
-- Geo-IP via `ip-api.com` called from an edge function on login.
+### Database additions
+- `events` (id, society_id, name, description, date, location, budget_allocated, attendance_count, status: DRAFT | PROPOSED | APPROVED | COMPLETED | CANCELLED, qr_token uuid, created_by)
+- `event_attendance` (id, event_id, user_id, scanned_at) — unique (event_id, user_id)
+- `tasks` (id, society_id, event_id nullable, title, description, assignee_id, status: TODO | IN_PROGRESS | DONE, priority, due_date, created_by)
+- RLS:
+  - Society members see society's events/tasks; only their own attendance
+  - Event Manager + Executive: full CRUD on events/tasks within society
+  - Interns: SELECT only their own assigned tasks; UPDATE only `status` on their own tasks
+  - President/VP: approve PROPOSED events
+- Storage bucket `event-media` (public read, Event Manager + Media Head write) for event posters
 
-### Database (RLS-enforced multi-tenant isolation by `society_id` / `university_id`)
-- `universities`, `societies` (status: PENDING_APPROVAL | ACTIVE | SUSPENDED)
-- `profiles` (id ↔ auth.users, name, email, society_id)
-- `user_roles` (separate table — enum: SUPER_ADMIN, PRESIDENT, VP, SECRETARY, ACCOUNTANT, EVENT_MANAGER, MEDIA_HEAD, MEMBER, INTERN) with `has_role()` SECURITY DEFINER function
-- `join_requests` (PENDING | APPROVED | REJECTED)
-- `budgets` (DRAFT | EXECUTIVE_REVIEW | PENDING_ADMIN | APPROVED | REJECTED, version)
-- `budget_line_items`, `budget_comments` (SUGGESTION | REPLY, optional line_item_id)
-- `transactions` (DEBIT | CREDIT, fiscal_year, receipt_url)
-- `audit_logs` (action, ip, city, country, metadata)
-- Stubs reserved for `events`, `tasks` (later phases)
+### Edge functions
+- `mark-attendance` — validates `qr_token` + event status, inserts attendance row, increments `attendance_count` atomically, idempotent per user
+- `propose-event` — validates state, transitions DRAFT → PROPOSED
 
-### Edge Functions
-- `log-login` — captures IP, calls ip-api.com, writes `audit_logs`
-- `submit-budget-to-admin` — validates state, transitions to PENDING_ADMIN
-- `export-ledger-xlsx` — returns XLSX buffer for accountant
-- `generate-annual-report` — produces read-only PDF, notifies admin
+### Pages
 
-### Pages & Flows
+**Event Manager** `/society/events`
+- Events list with status chips, "+ New Event" dialog
+- Event detail page `/society/events/:id`:
+  - Edit details, allocate budget (PKR), set date/location
+  - "Propose to Executive" button (DRAFT → PROPOSED)
+  - QR code panel (renders `qrcode.react` from `qr_token`) — printable
+  - Attendance roster table (live count, scanned time per member)
+  - Linked tasks section
 
-**Auth & shell**
-- `/auth` — sign in / sign up (email + password)
-- Post-login router → redirects by primary role
-- Persistent dark sidebar with role-aware nav, role badge in header (gold President, green Accountant, grey Member, etc.), `<PKRAmount>` component everywhere money is shown
+**Executive approval**
+- Add "Pending Events" tab to Executive Dashboard — approve/reject PROPOSED events
 
-**Onboarding**
-- New user with no society → "Join a Society" screen → pick society + desired role → creates `JoinRequest`
+**Kanban Task Board** `/society/tasks`
+- Three columns (TODO / IN_PROGRESS / DONE), drag-and-drop with `@dnd-kit/core`
+- Filter by event, assignee
+- "+ New Task" dialog — assign to society members (excluding President/VP from assignee list optional)
+- Visible to Event Manager, President, VP, Secretary
 
-**Super Admin** `/admin/*`
-- Dashboard with KPI tiles (societies, pending approvals, active budgets)
-- Society Registry — approve/reject pending societies, suspend, override President/VP
-- Pending Budgets — review `PENDING_ADMIN` budgets, approve/reject with remarks
-- Security Logs — table of logins with email, time, IP, city, country (filter/search)
+**Intern dashboard** `/intern/tasks`
+- Read-only list of tasks where `assignee_id = me`
+- Single action: mark DONE (status update only — no edit, no financial nav links in sidebar)
+- Sidebar restricted: only "My Tasks" + profile
 
-**President / VP** `/society/executive`
-- Executive dashboard
-- **Budget Negotiation Split-Screen** — left: editable line items in PKR; right: comment thread; "Suggest Change" on a row creates a SUGGESTION comment and flips status to `EXECUTIVE_REVIEW`; "Submit to Admin" button moves it to `PENDING_ADMIN`
-- Manage Roles — promote members to Secretary / Accountant / Event Manager / Media Head / Intern (President/VP promotions blocked, server-enforced)
-- Approval Queue — approve/reject join requests
+**QR Scanner** `/scan` (mobile-first)
+- Uses `html5-qrcode` library, requests camera permission
+- On scan → POST to `mark-attendance` edge function with token
+- Big success/error feedback, continuous scan mode toggle
+- Accessible to Event Manager (to scan others) and any society member (self check-in)
 
-**Accountant** `/society/finance`
-- Budget Builder — create budget with dynamic line items (PKR formatted inputs), submit to Executive
-- Negotiation View — see President's comments per line item, edit amounts, mark "Resolved" (REPLY comment)
-- Transaction Ledger — full CRUD, receipt upload to storage
-- "Export Ledger to XLSX" button
-- "Generate Annual Report (PKR)" button → read-only PDF + admin notification
+### Routing & shell
+- Sidebar gains: Events, Tasks (role-gated)
+- Intern role gets a separate slim shell — no finance/admin links
+- New `ProtectedRoute` allowances for `EVENT_MANAGER`, `INTERN`
 
-**Member** `/member`
-- Simple dashboard: their society, their role badge, society announcements placeholder
+### Seed additions
+- 1 sample APPROVED event "Robotics Workshop 2025" with PKR 50,000 allocated, future date, generated qr_token
+- 3 sample tasks across all 3 columns assigned to the seeded member
 
-### Security
-- Roles in dedicated `user_roles` table (never on profile)
-- All RLS policies use `has_role(auth.uid(), 'role')` security-definer function
-- Server-side enforcement that PRESIDENT/VP cannot be assigned via the role-assignment endpoint (admin-only)
-- Zod validation in every edge function
-
-### Seed Data
-- University: **National University of Sciences and Technology**
-- Society: **Robotics Club** (ACTIVE)
-- Users (all with known demo passwords shown after build):
-  - admin@nust.edu.pk — SUPER_ADMIN
-  - president@nust.edu.pk — PRESIDENT
-  - accountant@nust.edu.pk — ACCOUNTANT
-  - member@nust.edu.pk — MEMBER
-- Sample budget "Spring Semester 2025" in `EXECUTIVE_REVIEW` with 4 line items and 2 existing President comments, so the negotiation workspace is immediately demoable
-- A handful of sample transactions for the ledger
-
-### Out of scope (Phase 2+)
-Events module, QR attendance scanner, Kanban task board for interns, media head workflows, geo-IP heatmap visualization, email notifications.
+### Out of scope (Phase 3+)
+- Media Head workflows, geo-IP heatmap visualization, email/push notifications, BYO-API-key AI module, public event registration for non-members
