@@ -77,18 +77,10 @@ export default function MediaCalendar() {
     return m;
   }, [posts]);
 
-  const connectInstagram = () => {
-    if (!sid || !user) return;
-    const appId = (import.meta.env.VITE_META_APP_ID as string) ?? "";
-    const redirect = `${(import.meta.env.VITE_SUPABASE_URL as string) ?? ""}/functions/v1/meta-oauth-callback`;
-    if (!appId) {
-      toast.error("Meta App ID not configured (VITE_META_APP_ID)");
-      return;
-    }
-    const scope = "instagram_basic,instagram_content_publish,pages_show_list,pages_read_engagement,business_management";
-    const state = `${sid}:${user.id}`;
-    const url = `https://www.facebook.com/v19.0/dialog/oauth?client_id=${appId}&redirect_uri=${encodeURIComponent(redirect)}&state=${encodeURIComponent(state)}&scope=${encodeURIComponent(scope)}&response_type=code`;
-    window.location.href = url;
+  const connectInstagram = async () => {
+    const { data, error } = await supabase.functions.invoke("meta-oauth-start");
+    if (error || !data?.url) return toast.error(error?.message ?? data?.error ?? "Could not start OAuth");
+    window.location.href = data.url as string;
   };
 
   const disconnect = async () => {
