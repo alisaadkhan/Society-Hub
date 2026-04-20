@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PKRAmount } from "@/components/PKRAmount";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Wallet, GitPullRequest, Users, Calendar, CheckCircle2, XCircle } from "lucide-react";
+import AttendanceHeatmap from "@/components/AttendanceHeatmap";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -82,6 +83,8 @@ export default function ExecutiveDashboard() {
           {pendingEvents.length === 0 && <div className="text-sm text-muted-foreground py-3 text-center">No pending events</div>}
         </div>
       </Card>
+
+      <AttendanceHeatmap />
 
       <Card className="surface-card p-5">
         <div className="font-semibold mb-3">Recent budgets</div>
