@@ -8,3 +8,12 @@ verify_jwt = false
 
 [functions.propose-event]
 verify_jwt = false
+
+[functions.seed-demo-users]
+verify_jwt = false
+
+[functions.meta-oauth-callback]
+verify_jwt = false
+
+[functions.publish-due-posts]
+verify_jwt = false
