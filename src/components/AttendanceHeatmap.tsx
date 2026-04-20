@@ -87,7 +87,7 @@ export default function AttendanceHeatmap() {
                       onMouseLeave={() => setHover(null)}
                       style={{
                         default: {
-                          fill: hits > 0 ? color(hits) : "hsl(var(--muted))",
+                          fill: hits > 0 ? String(color(hits)) : "hsl(var(--muted))",
                           stroke: "hsl(var(--border))",
                           strokeWidth: 0.4,
                           outline: "none",
