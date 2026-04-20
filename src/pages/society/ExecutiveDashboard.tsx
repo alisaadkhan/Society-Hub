@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { PKRAmount } from "@/components/PKRAmount";
 import { StatusBadge } from "@/components/StatusBadge";
 import { Wallet, GitPullRequest, Users, Calendar, CheckCircle2, XCircle } from "lucide-react";
+import AttendanceHeatmap from "@/components/AttendanceHeatmap";
 import { Link } from "react-router-dom";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -83,8 +84,9 @@ export default function ExecutiveDashboard() {
         </div>
       </Card>
 
-      <Card className="surface-card p-5">
-        <div className="font-semibold mb-3">Recent budgets</div>
+      <AttendanceHeatmap />
+
+
         <div className="space-y-2">
           {recentBudgets.map((b) => (
             <Link to={`/society/budgets/${b.id}`} key={b.id}

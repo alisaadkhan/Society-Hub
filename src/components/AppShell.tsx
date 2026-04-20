@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
-  Calendar, Kanban, ScanLine,
+  Calendar, Kanban, ScanLine, Megaphone,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -24,6 +24,7 @@ const NAV: NavItem[] = [
   { to: "/society/budgets",         label: "Budgets",          icon: Wallet,           allow: ["PRESIDENT","VP","ACCOUNTANT"] },
   { to: "/society/events",          label: "Events",           icon: Calendar,         allow: ["PRESIDENT","VP","EVENT_MANAGER"] },
   { to: "/society/tasks",           label: "Tasks",            icon: Kanban,           allow: ["PRESIDENT","VP","SECRETARY","EVENT_MANAGER"] },
+  { to: "/society/media",           label: "Media Calendar",   icon: Megaphone,        allow: ["PRESIDENT","VP","MEDIA_HEAD"] },
   { to: "/society/roles",           label: "Manage Roles",     icon: UserCog,          allow: ["PRESIDENT","VP"] },
   { to: "/society/requests",        label: "Join Requests",    icon: GitPullRequest,   allow: ["PRESIDENT","VP"] },
 

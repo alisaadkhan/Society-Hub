@@ -28,6 +28,7 @@ import FiscalReports from "./pages/society/FiscalReports";
 import EventsList from "./pages/society/EventsList";
 import EventDetail from "./pages/society/EventDetail";
 import TaskBoard from "./pages/society/TaskBoard";
+import MediaCalendar from "./pages/society/MediaCalendar";
 
 import InternTasks from "./pages/intern/InternTasks";
 import MemberDashboard from "./pages/MemberDashboard";
