@@ -183,6 +183,75 @@ export type Database = {
           },
         ]
       }
+      content_posts: {
+        Row: {
+          caption: string
+          created_at: string
+          created_by: string | null
+          event_id: string | null
+          external_post_id: string | null
+          id: string
+          image_url: string | null
+          last_error: string | null
+          published_at: string | null
+          scheduled_for: string
+          society_id: string
+          status: Database["public"]["Enums"]["content_post_status"]
+          target: Database["public"]["Enums"]["publish_target"]
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          external_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          last_error?: string | null
+          published_at?: string | null
+          scheduled_for: string
+          society_id: string
+          status?: Database["public"]["Enums"]["content_post_status"]
+          target?: Database["public"]["Enums"]["publish_target"]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          created_by?: string | null
+          event_id?: string | null
+          external_post_id?: string | null
+          id?: string
+          image_url?: string | null
+          last_error?: string | null
+          published_at?: string | null
+          scheduled_for?: string
+          society_id?: string
+          status?: Database["public"]["Enums"]["content_post_status"]
+          target?: Database["public"]["Enums"]["publish_target"]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_posts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_posts_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_attendance: {
         Row: {
           event_id: string
@@ -343,6 +412,97 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "profiles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      publish_logs: {
+        Row: {
+          attempt_at: string
+          content_post_id: string
+          error: string | null
+          http_status: number | null
+          id: string
+          response: Json | null
+          society_id: string
+          success: boolean
+        }
+        Insert: {
+          attempt_at?: string
+          content_post_id: string
+          error?: string | null
+          http_status?: number | null
+          id?: string
+          response?: Json | null
+          society_id: string
+          success: boolean
+        }
+        Update: {
+          attempt_at?: string
+          content_post_id?: string
+          error?: string | null
+          http_status?: number | null
+          id?: string
+          response?: Json | null
+          society_id?: string
+          success?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "publish_logs_content_post_id_fkey"
+            columns: ["content_post_id"]
+            isOneToOne: false
+            referencedRelation: "content_posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      social_accounts: {
+        Row: {
+          access_token: string | null
+          account_username: string | null
+          connected_by: string | null
+          created_at: string
+          fb_page_id: string | null
+          id: string
+          ig_business_account_id: string | null
+          platform: Database["public"]["Enums"]["publish_target"]
+          society_id: string
+          token_expires_at: string | null
+          updated_at: string
+        }
+        Insert: {
+          access_token?: string | null
+          account_username?: string | null
+          connected_by?: string | null
+          created_at?: string
+          fb_page_id?: string | null
+          id?: string
+          ig_business_account_id?: string | null
+          platform?: Database["public"]["Enums"]["publish_target"]
+          society_id: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string | null
+          account_username?: string | null
+          connected_by?: string | null
+          created_at?: string
+          fb_page_id?: string | null
+          id?: string
+          ig_business_account_id?: string | null
+          platform?: Database["public"]["Enums"]["publish_target"]
+          society_id?: string
+          token_expires_at?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_accounts_society_id_fkey"
             columns: ["society_id"]
             isOneToOne: false
             referencedRelation: "societies"
@@ -562,7 +722,14 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      attendance_geo: {
+        Row: {
+          country: string | null
+          hits: number | null
+          last_seen: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       get_user_society: { Args: { _user_id: string }; Returns: string }
@@ -593,6 +760,13 @@ export type Database = {
         | "PENDING_ADMIN"
         | "APPROVED"
         | "REJECTED"
+      content_post_status:
+        | "DRAFT"
+        | "SCHEDULED"
+        | "PUBLISHING"
+        | "PUBLISHED"
+        | "FAILED"
+        | "CANCELLED"
       event_status:
         | "DRAFT"
         | "PROPOSED"
@@ -600,6 +774,7 @@ export type Database = {
         | "COMPLETED"
         | "CANCELLED"
       join_request_status: "PENDING" | "APPROVED" | "REJECTED"
+      publish_target: "INSTAGRAM"
       society_status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED"
       task_priority: "LOW" | "MEDIUM" | "HIGH"
       task_status: "TODO" | "IN_PROGRESS" | "DONE"
@@ -750,8 +925,17 @@ export const Constants = {
         "APPROVED",
         "REJECTED",
       ],
+      content_post_status: [
+        "DRAFT",
+        "SCHEDULED",
+        "PUBLISHING",
+        "PUBLISHED",
+        "FAILED",
+        "CANCELLED",
+      ],
       event_status: ["DRAFT", "PROPOSED", "APPROVED", "COMPLETED", "CANCELLED"],
       join_request_status: ["PENDING", "APPROVED", "REJECTED"],
+      publish_target: ["INSTAGRAM"],
       society_status: ["PENDING_APPROVAL", "ACTIVE", "SUSPENDED"],
       task_priority: ["LOW", "MEDIUM", "HIGH"],
       task_status: ["TODO", "IN_PROGRESS", "DONE"],
