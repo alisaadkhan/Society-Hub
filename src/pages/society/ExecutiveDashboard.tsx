@@ -86,7 +86,8 @@ export default function ExecutiveDashboard() {
 
       <AttendanceHeatmap />
 
-
+      <Card className="surface-card p-5">
+        <div className="font-semibold mb-3">Recent budgets</div>
         <div className="space-y-2">
           {recentBudgets.map((b) => (
             <Link to={`/society/budgets/${b.id}`} key={b.id}

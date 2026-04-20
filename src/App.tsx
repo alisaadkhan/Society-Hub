@@ -70,6 +70,7 @@ const App = () => (
               <Route path="/society/events" element={<ProtectedRoute allow={["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><EventsList /></ProtectedRoute>} />
               <Route path="/society/events/:id" element={<ProtectedRoute allow={["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><EventDetail /></ProtectedRoute>} />
               <Route path="/society/tasks" element={<ProtectedRoute allow={["PRESIDENT","VP","SECRETARY","EVENT_MANAGER"]}><TaskBoard /></ProtectedRoute>} />
+              <Route path="/society/media" element={<ProtectedRoute allow={["PRESIDENT","VP","MEDIA_HEAD"]}><MediaCalendar /></ProtectedRoute>} />
               <Route path="/society/roles" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ManageRoles /></ProtectedRoute>} />
               <Route path="/society/requests" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><JoinRequests /></ProtectedRoute>} />
 
