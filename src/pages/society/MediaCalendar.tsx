@@ -59,6 +59,29 @@ export default function MediaCalendar() {
 
   useEffect(() => { load(); }, [sid]);
 
+  // Realtime: react when cron flips a post's status
+  useEffect(() => {
+    if (!sid) return;
+    const channel = supabase
+      .channel(`content_posts:${sid}`)
+      .on(
+        "postgres_changes",
+        { event: "UPDATE", schema: "public", table: "content_posts", filter: `society_id=eq.${sid}` },
+        (payload) => {
+          const next = payload.new as ContentPost;
+          const prev = payload.old as Partial<ContentPost>;
+          setPosts((curr) => curr.map((p) => (p.id === next.id ? next : p)));
+          if (prev.status !== next.status) {
+            if (next.status === "PUBLISHED") toast.success(`"${next.title}" went live on Instagram`);
+            else if (next.status === "FAILED") toast.error(`"${next.title}" failed: ${next.last_error ?? "unknown"}`);
+            else if (next.status === "PUBLISHING") toast.info(`Publishing "${next.title}"…`);
+          }
+        },
+      )
+      .subscribe();
+    return () => { supabase.removeChannel(channel); };
+  }, [sid]);
+
   // Handle return-from-OAuth toast
   useEffect(() => {
     const c = searchParams.get("connected");
