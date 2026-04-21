@@ -123,7 +123,12 @@ export default function AuthPage() {
                 <div className="font-semibold text-foreground">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
                 <div>admin@nust.edu.pk · Super Admin</div>
                 <div>president@nust.edu.pk · President</div>
+                <div>vp@nust.edu.pk · Vice President</div>
                 <div>accountant@nust.edu.pk · Accountant</div>
+                <div>secretary@nust.edu.pk · Secretary</div>
+                <div>events@nust.edu.pk · Event Manager</div>
+                <div>media@nust.edu.pk · Media Head</div>
+                <div>intern@nust.edu.pk · Intern</div>
                 <div>member@nust.edu.pk · Member</div>
               </div>
             </TabsContent>

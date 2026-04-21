@@ -23,11 +23,18 @@ Deno.serve(async (req) => {
 
     let city: string | null = null;
     let country: string | null = null;
+    let lat: number | null = null;
+    let lng: number | null = null;
     if (ip) {
       try {
-        const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city`);
+        const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,lat,lon`);
         const j = await r.json();
-        if (j?.status === "success") { city = j.city ?? null; country = j.country ?? null; }
+        if (j?.status === "success") {
+          city = j.city ?? null;
+          country = j.country ?? null;
+          lat = typeof j.lat === "number" ? j.lat : null;
+          lng = typeof j.lon === "number" ? j.lon : null;
+        }
       } catch { /* non-fatal */ }
     }
 
@@ -43,10 +50,12 @@ Deno.serve(async (req) => {
       ip_address: ip,
       location_city: city,
       location_country: country,
+      latitude: lat,
+      longitude: lng,
       metadata: { ua: req.headers.get("user-agent") ?? null },
     });
 
-    return new Response(JSON.stringify({ ok: true, ip, city, country }), {
+    return new Response(JSON.stringify({ ok: true, ip, city, country, lat, lng }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (e) {
