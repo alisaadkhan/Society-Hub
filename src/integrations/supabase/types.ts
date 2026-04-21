@@ -20,8 +20,10 @@ export type Database = {
           created_at: string
           id: string
           ip_address: string | null
+          latitude: number | null
           location_city: string | null
           location_country: string | null
+          longitude: number | null
           metadata: Json | null
           user_email: string | null
           user_id: string | null
@@ -31,8 +33,10 @@ export type Database = {
           created_at?: string
           id?: string
           ip_address?: string | null
+          latitude?: number | null
           location_city?: string | null
           location_country?: string | null
+          longitude?: number | null
           metadata?: Json | null
           user_email?: string | null
           user_id?: string | null
@@ -42,8 +46,10 @@ export type Database = {
           created_at?: string
           id?: string
           ip_address?: string | null
+          latitude?: number | null
           location_city?: string | null
           location_country?: string | null
+          longitude?: number | null
           metadata?: Json | null
           user_email?: string | null
           user_id?: string | null
@@ -386,6 +392,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
           email: string
           id: string
@@ -394,6 +401,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           email: string
           id: string
@@ -402,6 +410,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           email?: string
           id?: string
@@ -727,6 +736,17 @@ export type Database = {
           country: string | null
           hits: number | null
           last_seen: string | null
+        }
+        Relationships: []
+      }
+      attendance_geo_cities: {
+        Row: {
+          city: string | null
+          country: string | null
+          hits: number | null
+          last_seen: string | null
+          lat: number | null
+          lng: number | null
         }
         Relationships: []
       }

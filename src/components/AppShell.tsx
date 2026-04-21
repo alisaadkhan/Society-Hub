@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/RoleBadge";
+import { AvatarUploader } from "@/components/AvatarUploader";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -67,9 +68,7 @@ export const AppShell = () => {
         </nav>
         <div className="p-4 border-t border-sidebar-border">
           <div className="flex items-center gap-3 mb-3">
-            <div className="h-9 w-9 rounded-full bg-gradient-primary flex items-center justify-center text-sm font-semibold text-primary-foreground">
-              {(profile?.name ?? profile?.email ?? "?").charAt(0).toUpperCase()}
-            </div>
+            <AvatarUploader size={36} />
             <div className="min-w-0 flex-1">
               <div className="text-sm font-medium truncate text-sidebar-accent-foreground">{profile?.name ?? "Member"}</div>
               <div className="text-xs text-muted-foreground truncate">{profile?.email}</div>
