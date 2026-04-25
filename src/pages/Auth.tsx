@@ -7,6 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Card } from "@/components/ui/card";
 import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Logo } from "@/components/Logo";
 
 const cleanupAuthState = () => {
   Object.keys(localStorage).forEach((k) => {
@@ -38,10 +39,22 @@ export default function AuthPage() {
     setLoading(true);
     try {
       cleanupAuthState();
-      try { await supabase.auth.signOut({ scope: "global" }); } catch {}
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      try { await supabase.auth.signOut({ scope: "global" }); } catch (e) { /* ignore */ }
+      
+      const { data, error } = await supabase.functions.invoke("secure-login", {
+        body: { email, password }
+      });
+      
       if (error) throw error;
-      if (data.user) await logLogin(email, data.user.id);
+      if (data?.error) throw new Error(data.error);
+
+      if (data?.session) {
+        await supabase.auth.setSession({
+          access_token: data.session.access_token,
+          refresh_token: data.session.refresh_token,
+        });
+      }
+
       toast.success("Welcome back");
       window.location.href = "/";
     } catch (err: any) {
@@ -79,7 +92,7 @@ export default function AuthPage() {
     <div className="min-h-screen grid lg:grid-cols-2">
       <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-surface border-r border-border">
         <div>
-          <div className="font-display text-2xl font-bold gradient-text">SocietyOS</div>
+          <Logo />
           <div className="text-sm text-muted-foreground mt-1">Multi-tenant University Society Management</div>
         </div>
         <div className="space-y-6 max-w-md">
@@ -96,12 +109,12 @@ export default function AuthPage() {
             <div className="flex gap-2"><span className="text-primary">→</span> XLSX & PDF financial reports</div>
           </div>
         </div>
-        <div className="text-xs text-muted-foreground">© SocietyOS · Phase 1 MVP</div>
+        <div className="text-xs text-muted-foreground">© Society Hub · Phase 1 MVP</div>
       </div>
 
       <div className="flex items-center justify-center p-6">
         <Card className="w-full max-w-md p-6 surface-card">
-          <div className="lg:hidden mb-4 font-display text-xl font-bold gradient-text">SocietyOS</div>
+          <Logo className="lg:hidden mb-4" />
           <Tabs defaultValue="signin">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
@@ -119,18 +132,7 @@ export default function AuthPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
               </form>
-              <div className="mt-4 p-3 rounded-lg bg-muted/50 border border-border text-xs space-y-1">
-                <div className="font-semibold text-foreground">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
-                <div>admin@nust.edu.pk · Super Admin</div>
-                <div>president@nust.edu.pk · President</div>
-                <div>vp@nust.edu.pk · Vice President</div>
-                <div>accountant@nust.edu.pk · Accountant</div>
-                <div>secretary@nust.edu.pk · Secretary</div>
-                <div>events@nust.edu.pk · Event Manager</div>
-                <div>media@nust.edu.pk · Media Head</div>
-                <div>intern@nust.edu.pk · Intern</div>
-                <div>member@nust.edu.pk · Member</div>
-              </div>
+
             </TabsContent>
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-3">

@@ -1,4 +1,5 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Logo } from "@/components/Logo";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/RoleBadge";
 import { AvatarUploader } from "@/components/AvatarUploader";
@@ -17,7 +18,7 @@ export const InternShell = () => {
     <div className="flex min-h-screen w-full">
       <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
         <div className="px-6 py-5 border-b border-sidebar-border">
-          <div className="font-display text-xl font-bold gradient-text">SocietyOS</div>
+          <Logo className="mb-6" />
           <div className="text-xs text-muted-foreground mt-0.5">Intern workspace</div>
         </div>
         <nav className="flex-1 p-3 space-y-1">
@@ -47,7 +48,7 @@ export const InternShell = () => {
       </aside>
       <main className="flex-1 min-w-0">
         <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar">
-          <div className="font-display font-bold gradient-text">SocietyOS</div>
+          <Logo className="text-sm" />
           {primaryRole && <RoleBadge role={primaryRole} />}
         </div>
         <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in"><Outlet /></div>

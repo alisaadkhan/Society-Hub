@@ -76,7 +76,7 @@ export default function Scan() {
   };
 
   const stop = async () => {
-    try { await scannerRef.current?.stop(); await scannerRef.current?.clear(); } catch {}
+    try { await scannerRef.current?.stop(); await scannerRef.current?.clear(); } catch (e) { /* ignore */ }
     scannerRef.current = null;
     setScanning(false);
   };
