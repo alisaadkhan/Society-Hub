@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
-  Calendar, Kanban, ScanLine, Megaphone,
+  Calendar, Kanban, ScanLine, Megaphone, FileText,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -19,9 +19,11 @@ const NAV: NavItem[] = [
   { to: "/admin/dashboard",         label: "Dashboard",        icon: LayoutDashboard, allow: ["SUPER_ADMIN"] },
   { to: "/admin/societies",         label: "Society Registry", icon: Building2,        allow: ["SUPER_ADMIN"] },
   { to: "/admin/budgets",           label: "Budget Sanctions", icon: GavelIcon,        allow: ["SUPER_ADMIN"] },
+  { to: "/admin/report",            label: "Global Report",    icon: FileSpreadsheet,  allow: ["SUPER_ADMIN"] },
   { to: "/admin/security",          label: "Security Logs",    icon: ShieldCheck,      allow: ["SUPER_ADMIN"] },
 
   { to: "/society/executive",       label: "Executive",        icon: LayoutDashboard,  allow: ["PRESIDENT","VP"] },
+  { to: "/society/report",          label: "Society Report",   icon: FileText,         allow: ["PRESIDENT","VP"] },
   { to: "/society/budgets",         label: "Budgets",          icon: Wallet,           allow: ["PRESIDENT","VP","ACCOUNTANT"] },
   { to: "/society/events",          label: "Events",           icon: Calendar,         allow: ["PRESIDENT","VP","EVENT_MANAGER"] },
   { to: "/society/tasks",           label: "Tasks",            icon: Kanban,           allow: ["PRESIDENT","VP","SECRETARY","EVENT_MANAGER"] },
