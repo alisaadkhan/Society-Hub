@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -170,8 +170,8 @@ export default function GlobalReport() {
           </TableHeader>
           <TableBody>
             {rows.map((r) => (
-              <>
-                <TableRow key={r.id} className="cursor-pointer" onClick={() => setExpanded((s) => ({ ...s, [r.id]: !s[r.id] }))}>
+              <Fragment key={r.id}>
+                <TableRow className="cursor-pointer" onClick={() => setExpanded((s) => ({ ...s, [r.id]: !s[r.id] }))}>
                   <TableCell>{expanded[r.id] ? <ChevronDown className="h-4 w-4" /> : <ChevronRight className="h-4 w-4" />}</TableCell>
                   <TableCell className="font-medium">{r.name}</TableCell>
                   <TableCell>{r.university}</TableCell>
@@ -183,7 +183,7 @@ export default function GlobalReport() {
                   <TableCell className="text-right">{r.posts}</TableCell>
                 </TableRow>
                 {expanded[r.id] && (
-                  <TableRow key={r.id + "-x"}>
+                  <TableRow>
                     <TableCell colSpan={9} className="bg-muted/30">
                       <div className="grid gap-4 md:grid-cols-2 p-2">
                         <div>
