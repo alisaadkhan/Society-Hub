@@ -17,8 +17,10 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import SocietyRegistry from "./pages/admin/SocietyRegistry";
 import AdminBudgets from "./pages/admin/AdminBudgets";
 import SecurityLogs from "./pages/admin/SecurityLogs";
+import GlobalReport from "./pages/admin/GlobalReport";
 
 import ExecutiveDashboard from "./pages/society/ExecutiveDashboard";
+import SocietyReport from "./pages/society/SocietyReport";
 import BudgetsList from "./pages/society/BudgetsList";
 import BudgetWorkspace from "./pages/society/BudgetWorkspace";
 import ManageRoles from "./pages/society/ManageRoles";
@@ -61,10 +63,12 @@ const App = () => (
               <Route path="/admin/dashboard" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><AdminDashboard /></ProtectedRoute>} />
               <Route path="/admin/societies" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><SocietyRegistry /></ProtectedRoute>} />
               <Route path="/admin/budgets" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><AdminBudgets /></ProtectedRoute>} />
+              <Route path="/admin/report" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><GlobalReport /></ProtectedRoute>} />
               <Route path="/admin/security" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><SecurityLogs /></ProtectedRoute>} />
 
               {/* Society */}
               <Route path="/society/executive" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ExecutiveDashboard /></ProtectedRoute>} />
+              <Route path="/society/report" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><SocietyReport /></ProtectedRoute>} />
               <Route path="/society/budgets" element={<ProtectedRoute allow={["PRESIDENT","VP","ACCOUNTANT"]}><BudgetsList /></ProtectedRoute>} />
               <Route path="/society/budgets/:id" element={<ProtectedRoute allow={["PRESIDENT","VP","ACCOUNTANT"]}><BudgetWorkspace /></ProtectedRoute>} />
               <Route path="/society/events" element={<ProtectedRoute allow={["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><EventsList /></ProtectedRoute>} />

@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusBadge } from "@/components/StatusBadge";
+import { CreateSocietyDialog } from "./CreateSocietyDialog";
 import { toast } from "sonner";
 
 interface Society {
@@ -30,9 +31,12 @@ export default function SocietyRegistry() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-3xl font-bold">Society Registry</h1>
-        <p className="text-muted-foreground mt-1">Approve, suspend, or reactivate registered societies.</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="font-display text-3xl font-bold">Society Registry</h1>
+          <p className="text-muted-foreground mt-1">Create, approve, suspend, or reactivate registered societies.</p>
+        </div>
+        <CreateSocietyDialog onCreated={load} />
       </div>
       <Card className="surface-card overflow-hidden">
         <Table>
