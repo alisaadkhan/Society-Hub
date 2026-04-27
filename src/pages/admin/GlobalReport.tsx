@@ -214,7 +214,7 @@ export default function GlobalReport() {
                     </TableCell>
                   </TableRow>
                 )}
-              </>
+              </Fragment>
             ))}
             {rows.length === 0 && <TableRow><TableCell colSpan={9} className="text-center text-muted-foreground py-8">No societies yet</TableCell></TableRow>}
           </TableBody>
