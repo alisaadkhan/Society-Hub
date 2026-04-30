@@ -6,6 +6,8 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 import { InternShell } from "@/components/InternShell";
+import { SplashScreen } from "@/components/SplashScreen";
+import { useEffect, useState } from "react";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
