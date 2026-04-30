@@ -6,6 +6,8 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 import { InternShell } from "@/components/InternShell";
+import { SplashScreen } from "@/components/SplashScreen";
+import { useEffect, useState } from "react";
 
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -45,12 +47,24 @@ const ShellSwitch = () => {
   return onlyIntern ? <InternShell /> : <AppShell />;
 };
 
+// Drives the splash screen: shows on first paint and while auth is initializing.
+const SplashGate = () => {
+  const { loading } = useAuth();
+  const [minElapsed, setMinElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMinElapsed(true), 600);
+    return () => clearTimeout(t);
+  }, []);
+  return <SplashScreen show={loading || !minElapsed} />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Sonner richColors closeButton />
       <BrowserRouter>
         <AuthProvider>
+          <SplashGate />
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
