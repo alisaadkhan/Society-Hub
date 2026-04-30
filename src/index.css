@@ -2,93 +2,86 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Modern dark dashboard — slate surfaces, vibrant indigo/violet accent.
-   Role badge tokens: gold (President), green (Accountant), grey (Member), etc.
-   All colors HSL. */
+/* Flat design system. One background, one accent (emerald).
+   No gradients. No glow. No glass. */
 
 @layer base {
   :root {
-    /* Light mode kept minimal — app defaults to dark */
-    --background: 222 27% 97%;
-    --foreground: 222 47% 11%;
+    --background: 220 14% 96%;
+    --foreground: 222 25% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 222 25% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 250 84% 60%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 222 30% 92%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 222 30% 94%;
-    --muted-foreground: 222 15% 45%;
-    --accent: 263 70% 60%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 222 20% 88%;
-    --input: 222 20% 88%;
-    --ring: 250 84% 60%;
-    --radius: 0.75rem;
+    --popover-foreground: 222 25% 12%;
+    --primary: 160 84% 32%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 13% 91%;
+    --secondary-foreground: 222 25% 12%;
+    --muted: 220 13% 93%;
+    --muted-foreground: 220 9% 40%;
+    --accent: 160 84% 32%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 86%;
+    --input: 220 13% 88%;
+    --ring: 160 84% 32%;
+    --radius: 0.5rem;
 
-    --role-admin: 280 70% 60%;
-    --role-president: 43 96% 56%;
-    --role-vp: 35 92% 55%;
-    --role-accountant: 142 71% 45%;
-    --role-secretary: 199 89% 48%;
-    --role-event: 12 88% 59%;
-    --role-media: 320 75% 60%;
-    --role-member: 220 9% 60%;
-    --role-intern: 220 9% 50%;
+    --role-admin: 262 60% 45%;
+    --role-president: 38 90% 45%;
+    --role-vp: 28 85% 45%;
+    --role-accountant: 160 84% 32%;
+    --role-secretary: 199 80% 40%;
+    --role-event: 12 80% 50%;
+    --role-media: 320 60% 45%;
+    --role-member: 220 9% 50%;
+    --role-intern: 220 9% 45%;
 
-    --status-pending: 43 96% 56%;
-    --status-active: 142 71% 45%;
-    --status-rejected: 0 84% 60%;
-    --status-review: 250 84% 60%;
+    --status-pending: 38 90% 45%;
+    --status-active: 160 84% 32%;
+    --status-rejected: 0 72% 45%;
+    --status-review: 220 70% 45%;
 
-    --sidebar-background: 224 33% 9%;
-    --sidebar-foreground: 222 14% 75%;
-    --sidebar-primary: 250 84% 60%;
-    --sidebar-primary-foreground: 210 40% 98%;
-    --sidebar-accent: 224 30% 15%;
-    --sidebar-accent-foreground: 210 40% 98%;
-    --sidebar-border: 224 25% 16%;
-    --sidebar-ring: 250 84% 60%;
-
-    --gradient-primary: linear-gradient(135deg, hsl(250 84% 60%), hsl(280 70% 60%));
-    --gradient-surface: linear-gradient(180deg, hsl(224 30% 11%), hsl(224 33% 8%));
-    --shadow-glow: 0 10px 40px -10px hsl(250 84% 60% / 0.45);
-    --shadow-card: 0 1px 0 0 hsl(222 30% 100% / 0.04) inset, 0 8px 24px -12px hsl(222 80% 4% / 0.6);
+    --sidebar-background: 220 16% 14%;
+    --sidebar-foreground: 220 10% 80%;
+    --sidebar-primary: 160 84% 38%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 220 16% 20%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 220 16% 20%;
+    --sidebar-ring: 160 84% 38%;
   }
 
   .dark {
-    --background: 224 33% 7%;
-    --foreground: 210 40% 96%;
-    --card: 224 30% 10%;
-    --card-foreground: 210 40% 96%;
-    --popover: 224 30% 10%;
-    --popover-foreground: 210 40% 96%;
-    --primary: 250 84% 65%;
-    --primary-foreground: 224 33% 7%;
-    --secondary: 224 25% 16%;
-    --secondary-foreground: 210 40% 96%;
-    --muted: 224 25% 14%;
-    --muted-foreground: 222 14% 65%;
-    --accent: 263 70% 65%;
-    --accent-foreground: 224 33% 7%;
-    --destructive: 0 72% 55%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 224 22% 18%;
-    --input: 224 22% 16%;
-    --ring: 250 84% 65%;
+    --background: 220 16% 10%;
+    --foreground: 220 10% 92%;
+    --card: 220 16% 13%;
+    --card-foreground: 220 10% 92%;
+    --popover: 220 16% 13%;
+    --popover-foreground: 220 10% 92%;
+    --primary: 160 84% 40%;
+    --primary-foreground: 220 16% 10%;
+    --secondary: 220 14% 18%;
+    --secondary-foreground: 220 10% 92%;
+    --muted: 220 14% 16%;
+    --muted-foreground: 220 8% 60%;
+    --accent: 160 84% 40%;
+    --accent-foreground: 220 16% 10%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 14% 20%;
+    --input: 220 14% 18%;
+    --ring: 160 84% 40%;
 
-    --sidebar-background: 224 36% 6%;
-    --sidebar-foreground: 222 14% 75%;
-    --sidebar-primary: 250 84% 65%;
-    --sidebar-primary-foreground: 224 33% 7%;
-    --sidebar-accent: 224 30% 12%;
-    --sidebar-accent-foreground: 210 40% 96%;
-    --sidebar-border: 224 25% 14%;
-    --sidebar-ring: 250 84% 65%;
+    --sidebar-background: 220 18% 8%;
+    --sidebar-foreground: 220 10% 78%;
+    --sidebar-primary: 160 84% 40%;
+    --sidebar-primary-foreground: 220 16% 10%;
+    --sidebar-accent: 220 16% 14%;
+    --sidebar-accent-foreground: 220 10% 92%;
+    --sidebar-border: 220 14% 16%;
+    --sidebar-ring: 160 84% 40%;
   }
 }
 
@@ -101,19 +94,19 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    line-height: 1.55;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.2;
+  }
+  p {
+    line-height: 1.6;
   }
 }
 
 @layer components {
   .surface-card {
-    @apply bg-card border border-border rounded-xl;
-    box-shadow: var(--shadow-card);
-  }
-  .gradient-text {
-    background: var(--gradient-primary);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    @apply bg-card border border-border rounded-lg;
   }
 }

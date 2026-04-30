@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +42,7 @@ export default function AuthPage() {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       if (data.user) await logLogin(email, data.user.id);
-      toast.success("Welcome back");
+      toast.success("Signed in");
       window.location.href = "/";
     } catch (err: any) {
       toast.error(err.message ?? "Sign in failed");
@@ -64,7 +64,7 @@ export default function AuthPage() {
         },
       });
       if (error) throw error;
-      toast.success("Account created. Signing you in…");
+      toast.success("Account created. Signing you in.");
       const { error: e2 } = await supabase.auth.signInWithPassword({ email, password });
       if (e2) throw e2;
       window.location.href = "/";
@@ -76,32 +76,33 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="hidden lg:flex flex-col justify-between p-12 bg-gradient-surface border-r border-border">
+    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
+      <div className="hidden lg:flex flex-col justify-between p-12 border-r border-border">
         <div>
-          <div className="font-display text-2xl font-bold gradient-text">SocietyOS</div>
-          <div className="text-sm text-muted-foreground mt-1">Multi-tenant University Society Management</div>
+          <div className="font-display text-2xl font-semibold">SocietyOS</div>
+          <div className="text-sm text-muted-foreground mt-1">Society management for universities</div>
         </div>
         <div className="space-y-6 max-w-md">
-          <h1 className="font-display text-4xl font-bold leading-tight">
-            Run your university societies with <span className="gradient-text">clarity</span>.
+          <h1 className="font-display text-3xl font-semibold leading-tight">
+            Run your university societies without the spreadsheets.
           </h1>
           <p className="text-muted-foreground">
-            Approve societies, negotiate budgets, track ledgers in PKR, and keep audit-grade
-            security logs — all from one role-based workspace.
+            Track members, approve budgets in PKR, schedule events, and keep an audit trail.
+            Built for presidents, accountants, and the people who actually do the work.
           </p>
-          <div className="space-y-2 text-sm">
-            <div className="flex gap-2"><span className="text-primary">→</span> Role-based dashboards</div>
-            <div className="flex gap-2"><span className="text-primary">→</span> Split-screen budget negotiation</div>
-            <div className="flex gap-2"><span className="text-primary">→</span> XLSX & PDF financial reports</div>
-          </div>
+          <ul className="space-y-2 text-sm text-foreground">
+            <li>— Role-based dashboards for nine society roles</li>
+            <li>— Budget review with line-item negotiation</li>
+            <li>— PDF and XLSX exports for fiscal reports</li>
+            <li>— Login geo-tracking and a full audit log</li>
+          </ul>
         </div>
-        <div className="text-xs text-muted-foreground">© SocietyOS · Phase 1 MVP</div>
+        <div className="text-xs text-muted-foreground">SocietyOS</div>
       </div>
 
-      <div className="flex items-center justify-center p-6">
+      <div className="flex items-center justify-center p-6 bg-background">
         <Card className="w-full max-w-md p-6 surface-card">
-          <div className="lg:hidden mb-4 font-display text-xl font-bold gradient-text">SocietyOS</div>
+          <div className="lg:hidden mb-4 font-display text-xl font-semibold">SocietyOS</div>
           <Tabs defaultValue="signin">
             <TabsList className="grid w-full grid-cols-2 mb-4">
               <TabsTrigger value="signin">Sign in</TabsTrigger>
@@ -119,17 +120,17 @@ export default function AuthPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
               </form>
-              <div className="mt-4 p-3 rounded-lg bg-muted/50 border border-border text-xs space-y-1">
-                <div className="font-semibold text-foreground">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
-                <div>admin@nust.edu.pk · Super Admin</div>
-                <div>president@nust.edu.pk · President</div>
-                <div>vp@nust.edu.pk · Vice President</div>
-                <div>accountant@nust.edu.pk · Accountant</div>
-                <div>secretary@nust.edu.pk · Secretary</div>
-                <div>events@nust.edu.pk · Event Manager</div>
-                <div>media@nust.edu.pk · Media Head</div>
-                <div>intern@nust.edu.pk · Intern</div>
-                <div>member@nust.edu.pk · Member</div>
+              <div className="mt-4 p-3 rounded-md bg-muted border border-border text-xs space-y-1">
+                <div className="font-medium text-foreground mb-1">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
+                <div>admin@nust.edu.pk — Super Admin</div>
+                <div>president@nust.edu.pk — President</div>
+                <div>vp@nust.edu.pk — Vice President</div>
+                <div>accountant@nust.edu.pk — Accountant</div>
+                <div>secretary@nust.edu.pk — Secretary</div>
+                <div>events@nust.edu.pk — Event Manager</div>
+                <div>media@nust.edu.pk — Media Head</div>
+                <div>intern@nust.edu.pk — Intern</div>
+                <div>member@nust.edu.pk — Member</div>
               </div>
             </TabsContent>
             <TabsContent value="signup">
@@ -144,7 +145,7 @@ export default function AuthPage() {
                 </div>
                 <div>
                   <Label htmlFor="su-pwd">Password</Label>
-                  <Input id="su-pwd" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Input id="su-pwd" type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} />
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Creating…" : "Create account"}</Button>
               </form>
