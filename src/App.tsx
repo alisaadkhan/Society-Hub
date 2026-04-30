@@ -47,6 +47,17 @@ const ShellSwitch = () => {
   return onlyIntern ? <InternShell /> : <AppShell />;
 };
 
+// Drives the splash screen: shows on first paint and while auth is initializing.
+const SplashGate = () => {
+  const { loading } = useAuth();
+  const [minElapsed, setMinElapsed] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setMinElapsed(true), 600);
+    return () => clearTimeout(t);
+  }, []);
+  return <SplashScreen show={loading || !minElapsed} />;
+};
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
