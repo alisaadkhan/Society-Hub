@@ -48,8 +48,8 @@ export const AppShell = () => {
     <div className="flex min-h-screen w-full">
       <aside className="hidden md:flex w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
         <div className="px-6 py-5 border-b border-sidebar-border">
-          <div className="font-display text-xl font-bold gradient-text">SocietyOS</div>
-          <div className="text-xs text-muted-foreground mt-0.5">University Society Suite</div>
+          <div className="font-display text-xl font-semibold text-sidebar-accent-foreground">SocietyOS</div>
+          <div className="text-xs text-muted-foreground mt-0.5">Society management</div>
         </div>
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           {visibleNav.map((n) => (
@@ -86,7 +86,7 @@ export const AppShell = () => {
       <main className="flex-1 min-w-0">
         {/* Mobile header */}
         <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar">
-          <div className="font-display font-bold gradient-text">SocietyOS</div>
+          <div className="font-display font-semibold">SocietyOS</div>
           {primaryRole && <RoleBadge role={primaryRole} />}
         </div>
         <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in">
