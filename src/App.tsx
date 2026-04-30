@@ -64,6 +64,7 @@ const App = () => (
       <Sonner richColors closeButton />
       <BrowserRouter>
         <AuthProvider>
+          <SplashGate />
           <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
