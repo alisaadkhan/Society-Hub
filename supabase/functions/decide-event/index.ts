@@ -38,9 +38,11 @@ Deno.serve(async (req) => {
       title: `Event ${decision === "APPROVED" ? "approved" : "rejected"}: ${ev.name}`,
       category: decision === "APPROVED" ? "SUCCESS" : "WARNING",
       link: `/society/events/${ev.id}`,
+      deep_link_path: `/society/events/${ev.id}`,
+      kind: "EVENT",
     });
   }
 
-  await audit(admin, "EVENT_DECISION", userId, email, { event_id, decision, society_id: ev.society_id });
+  await audit(admin, "EVENT_DECISION", userId, email, { event_id, decision, society_id: ev.society_id }, "EVENT");
   return json({ ok: true });
 });

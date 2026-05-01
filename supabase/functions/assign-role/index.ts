@@ -43,7 +43,8 @@ Deno.serve(async (req) => {
     society_id: targetSid,
     title: action === "add" ? `Role assigned: ${role}` : `Role removed: ${role}`,
     category: "INFO",
+    kind: "ROLE",
   });
-  await audit(admin, "ROLE_CHANGE", userId, email, { target_user_id, role, action });
+  await audit(admin, "ROLE_CHANGE", userId, email, { target_user_id, role, action }, "ROLE");
   return json({ ok: true });
 });
