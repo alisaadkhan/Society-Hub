@@ -31,8 +31,10 @@ export default function ManageRoles() {
 
   const assign = async (uid: string) => {
     const role = pickedRole[uid];
-    if (!role || !profile?.society_id) return;
-    const { error } = await supabase.from("user_roles").insert({ user_id: uid, role: role as any, society_id: profile.society_id });
+    if (!role) return;
+    const { error } = await supabase.functions.invoke("assign-role", {
+      body: { target_user_id: uid, role, action: "add" },
+    });
     if (error) return toast.error(error.message);
     toast.success("Role assigned");
     load();
@@ -41,7 +43,9 @@ export default function ManageRoles() {
   const remove = async (uid: string, role: string) => {
     if (role === "MEMBER") return toast.error("Cannot remove base Member role here");
     if (["SUPER_ADMIN","PRESIDENT","VP"].includes(role)) return toast.error("Reserved for admin");
-    const { error } = await supabase.from("user_roles").delete().eq("user_id", uid).eq("role", role as any);
+    const { error } = await supabase.functions.invoke("assign-role", {
+      body: { target_user_id: uid, role, action: "remove" },
+    });
     if (error) return toast.error(error.message);
     load();
   };
