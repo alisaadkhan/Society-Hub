@@ -34,12 +34,20 @@ export default function ExecutiveDashboard() {
     setRecentBudgets(rb.data ?? []);
     setPendingEvents(pe.data ?? []);
   };
-  useEffect(() => { load(); }, [profile?.society_id]);
+  useEffect(() => {
+    load();
+    if (!profile?.society_id) return;
+    const ch = supabase.channel(`exec-rt-${profile.society_id}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "budgets", filter: `society_id=eq.${profile.society_id}` }, load)
+      .on("postgres_changes", { event: "*", schema: "public", table: "events", filter: `society_id=eq.${profile.society_id}` }, load)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, [profile?.society_id]);
 
-  const decideEvent = async (id: string, status: "APPROVED" | "CANCELLED") => {
-    const { error } = await supabase.from("events").update({ status }).eq("id", id);
+  const decideEvent = async (id: string, decision: "APPROVED" | "CANCELLED") => {
+    const { error } = await supabase.functions.invoke("decide-event", { body: { event_id: id, decision } });
     if (error) return toast.error(error.message);
-    toast.success(status === "APPROVED" ? "Event approved" : "Event rejected");
+    toast.success(decision === "APPROVED" ? "Event approved" : "Event rejected");
     load();
   };
 

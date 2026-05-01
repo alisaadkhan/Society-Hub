@@ -115,8 +115,8 @@ export default function AdminBudgets() {
           <Textarea placeholder="Remarks (optional)" value={remarks} onChange={(e) => setRemarks(e.target.value)} />
           {selected?.status === "PENDING_ADMIN" ? (
             <DialogFooter>
-              <Button variant="destructive" onClick={() => decide("REJECTED")}>Reject</Button>
-              <Button onClick={() => decide("APPROVED")}>Approve</Button>
+              <Button variant="destructive" disabled={busy} onClick={() => decide("REJECTED")}>Reject</Button>
+              <Button disabled={busy} onClick={() => decide("APPROVED")}>Approve</Button>
             </DialogFooter>
           ) : (
             <div className="text-sm text-muted-foreground">Decision already recorded.</div>
