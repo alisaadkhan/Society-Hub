@@ -20,6 +20,9 @@ import SocietyRegistry from "./pages/admin/SocietyRegistry";
 import AdminBudgets from "./pages/admin/AdminBudgets";
 import SecurityLogs from "./pages/admin/SecurityLogs";
 import GlobalReport from "./pages/admin/GlobalReport";
+import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
+import Leaderboard from "./pages/Leaderboard";
+import NotificationPreferences from "./pages/NotificationPreferences";
 
 import ExecutiveDashboard from "./pages/society/ExecutiveDashboard";
 import SocietyReport from "./pages/society/SocietyReport";
@@ -79,6 +82,11 @@ const App = () => (
               <Route path="/admin/budgets" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><AdminBudgets /></ProtectedRoute>} />
               <Route path="/admin/report" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><GlobalReport /></ProtectedRoute>} />
               <Route path="/admin/security" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><SecurityLogs /></ProtectedRoute>} />
+              <Route path="/admin/audit" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><AdminAuditLogs /></ProtectedRoute>} />
+
+              {/* Shared */}
+              <Route path="/leaderboard" element={<Leaderboard />} />
+              <Route path="/settings/notifications" element={<NotificationPreferences />} />
 
               {/* Society */}
               <Route path="/society/executive" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ExecutiveDashboard /></ProtectedRoute>} />
