@@ -14,6 +14,7 @@ export default function AdminBudgets() {
   const [selected, setSelected] = useState<any>(null);
   const [items, setItems] = useState<any[]>([]);
   const [remarks, setRemarks] = useState("");
+  const [busy, setBusy] = useState(false);
 
   const load = async () => {
     const { data } = await supabase.from("budgets")
@@ -22,7 +23,13 @@ export default function AdminBudgets() {
       .order("updated_at", { ascending: false });
     setRows(data ?? []);
   };
-  useEffect(() => { load(); }, []);
+  useEffect(() => {
+    load();
+    const ch = supabase.channel("admin-budgets-rt")
+      .on("postgres_changes", { event: "*", schema: "public", table: "budgets" }, load)
+      .subscribe();
+    return () => { supabase.removeChannel(ch); };
+  }, []);
 
   const open = async (b: any) => {
     setSelected(b);
@@ -31,11 +38,15 @@ export default function AdminBudgets() {
     setItems(data ?? []);
   };
 
-  const decide = async (status: "APPROVED" | "REJECTED") => {
+  const decide = async (decision: "APPROVED" | "REJECTED") => {
     if (!selected) return;
-    const { error } = await supabase.from("budgets").update({ status, admin_remarks: remarks }).eq("id", selected.id);
+    setBusy(true);
+    const { error } = await supabase.functions.invoke("approve-budget", {
+      body: { budget_id: selected.id, decision, remarks },
+    });
+    setBusy(false);
     if (error) return toast.error(error.message);
-    toast.success(`Budget ${status.toLowerCase()}`);
+    toast.success(`Budget ${decision.toLowerCase()}`);
     setSelected(null);
     load();
   };
@@ -104,8 +115,8 @@ export default function AdminBudgets() {
           <Textarea placeholder="Remarks (optional)" value={remarks} onChange={(e) => setRemarks(e.target.value)} />
           {selected?.status === "PENDING_ADMIN" ? (
             <DialogFooter>
-              <Button variant="destructive" onClick={() => decide("REJECTED")}>Reject</Button>
-              <Button onClick={() => decide("APPROVED")}>Approve</Button>
+              <Button variant="destructive" disabled={busy} onClick={() => decide("REJECTED")}>Reject</Button>
+              <Button disabled={busy} onClick={() => decide("APPROVED")}>Approve</Button>
             </DialogFooter>
           ) : (
             <div className="text-sm text-muted-foreground">Decision already recorded.</div>

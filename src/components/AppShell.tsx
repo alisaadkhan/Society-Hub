@@ -2,6 +2,7 @@ import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { RoleBadge } from "@/components/RoleBadge";
 import { AvatarUploader } from "@/components/AvatarUploader";
+import { NotificationBell } from "@/components/NotificationBell";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
@@ -85,9 +86,13 @@ export const AppShell = () => {
 
       <main className="flex-1 min-w-0">
         {/* Mobile header */}
-        <div className="md:hidden flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar">
-          <div className="font-display font-semibold">SocietyOS</div>
-          {primaryRole && <RoleBadge role={primaryRole} />}
+        <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-sidebar">
+          <div className="md:hidden font-display font-semibold">SocietyOS</div>
+          <div className="hidden md:block" />
+          <div className="flex items-center gap-2">
+            {primaryRole && <span className="md:hidden"><RoleBadge role={primaryRole} /></span>}
+            <NotificationBell />
+          </div>
         </div>
         <div className="p-4 md:p-8 max-w-7xl mx-auto animate-fade-in">
           <Outlet />
