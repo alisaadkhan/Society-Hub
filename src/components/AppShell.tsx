@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
-  Calendar, Kanban, ScanLine, Megaphone, FileText,
+  Calendar, Kanban, ScanLine, Megaphone, FileText, ScrollText, Trophy, Bell,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -22,6 +22,7 @@ const NAV: NavItem[] = [
   { to: "/admin/budgets",           label: "Budget Sanctions", icon: GavelIcon,        allow: ["SUPER_ADMIN"] },
   { to: "/admin/report",            label: "Global Report",    icon: FileSpreadsheet,  allow: ["SUPER_ADMIN"] },
   { to: "/admin/security",          label: "Security Logs",    icon: ShieldCheck,      allow: ["SUPER_ADMIN"] },
+  { to: "/admin/audit",             label: "Audit Logs",       icon: ScrollText,       allow: ["SUPER_ADMIN"] },
 
   { to: "/society/executive",       label: "Executive",        icon: LayoutDashboard,  allow: ["PRESIDENT","VP"] },
   { to: "/society/report",          label: "Society Report",   icon: FileText,         allow: ["PRESIDENT","VP"] },
@@ -38,6 +39,8 @@ const NAV: NavItem[] = [
 
   { to: "/scan",                    label: "Scan QR",          icon: ScanLine,         allow: ["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","ACCOUNTANT","MEDIA_HEAD","MEMBER"] },
   { to: "/member",                  label: "My Society",       icon: Users,            allow: ["MEMBER","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","PRESIDENT","VP","ACCOUNTANT"] },
+  { to: "/leaderboard",             label: "Leaderboard",      icon: Trophy,           allow: ["SUPER_ADMIN","PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER","INTERN"] },
+  { to: "/settings/notifications",  label: "Notifications",    icon: Bell,             allow: ["SUPER_ADMIN","PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER","INTERN"] },
 ];
 
 export const AppShell = () => {

@@ -45,8 +45,10 @@ Deno.serve(async (req) => {
     body: remarks || `Your budget has been ${decision.toLowerCase()} by the admin.`,
     category: decision === "APPROVED" ? "SUCCESS" : "WARNING",
     link: `/society/budgets/${budget.id}`,
+    deep_link_path: `/society/budgets/${budget.id}`,
+    kind: "BUDGET",
   });
 
-  await audit(admin, "BUDGET_DECISION", userId, email, { budget_id, decision, society_id: budget.society_id });
+  await audit(admin, "BUDGET_DECISION", userId, email, { budget_id, decision, society_id: budget.society_id }, "BUDGET");
   return json({ ok: true });
 });

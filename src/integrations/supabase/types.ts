@@ -17,6 +17,7 @@ export type Database = {
       audit_logs: {
         Row: {
           action: string
+          category: string | null
           created_at: string
           id: string
           ip_address: string | null
@@ -30,6 +31,7 @@ export type Database = {
         }
         Insert: {
           action: string
+          category?: string | null
           created_at?: string
           id?: string
           ip_address?: string | null
@@ -43,6 +45,7 @@ export type Database = {
         }
         Update: {
           action?: string
+          category?: string | null
           created_at?: string
           id?: string
           ip_address?: string | null
@@ -390,11 +393,39 @@ export type Database = {
           },
         ]
       }
+      notification_preferences: {
+        Row: {
+          budget_alerts: boolean
+          created_at: string
+          event_alerts: boolean
+          role_alerts: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          budget_alerts?: boolean
+          created_at?: string
+          event_alerts?: boolean
+          role_alerts?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          budget_alerts?: boolean
+          created_at?: string
+          event_alerts?: boolean
+          role_alerts?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       notifications: {
         Row: {
           body: string | null
           category: string
           created_at: string
+          deep_link_path: string | null
           id: string
           link: string | null
           read_at: string | null
@@ -406,6 +437,7 @@ export type Database = {
           body?: string | null
           category?: string
           created_at?: string
+          deep_link_path?: string | null
           id?: string
           link?: string | null
           read_at?: string | null
@@ -417,6 +449,7 @@ export type Database = {
           body?: string | null
           category?: string
           created_at?: string
+          deep_link_path?: string | null
           id?: string
           link?: string | null
           read_at?: string | null
