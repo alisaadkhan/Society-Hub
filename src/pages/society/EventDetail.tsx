@@ -58,10 +58,10 @@ export default function EventDetail() {
     load();
   };
 
-  const decide = async (status: "APPROVED" | "CANCELLED") => {
-    const { error } = await supabase.from("events").update({ status }).eq("id", ev.id);
+  const decide = async (decision: "APPROVED" | "CANCELLED") => {
+    const { error } = await supabase.functions.invoke("decide-event", { body: { event_id: ev.id, decision } });
     if (error) return toast.error(error.message);
-    toast.success(status === "APPROVED" ? "Event approved" : "Event cancelled");
+    toast.success(decision === "APPROVED" ? "Event approved" : "Event cancelled");
     load();
   };
 
