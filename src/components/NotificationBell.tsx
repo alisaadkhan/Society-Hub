@@ -13,6 +13,7 @@ interface Notification {
   body: string | null;
   category: string;
   link: string | null;
+  deep_link_path: string | null;
   read_at: string | null;
   created_at: string;
 }
@@ -96,8 +97,9 @@ export function NotificationBell() {
                 </div>
               </div>
             );
-            return n.link ? (
-              <Link key={n.id} to={n.link}>{Inner}</Link>
+            const target = n.deep_link_path || n.link;
+            return target ? (
+              <Link key={n.id} to={target}>{Inner}</Link>
             ) : <div key={n.id}>{Inner}</div>;
           })}
         </div>
