@@ -91,7 +91,12 @@ const App = () => (
 
               {/* Shared */}
               <Route path="/leaderboard" element={<Leaderboard />} />
+              <Route path="/benchmarks" element={<Benchmarks />} />
               <Route path="/settings/notifications" element={<NotificationPreferences />} />
+              <Route path="/admin/university" element={<ProtectedRoute allow={["SUPER_ADMIN"]}><UniversityDashboard /></ProtectedRoute>} />
+              <Route path="/society/files" element={<ProtectedRoute allow={["PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><SocietyFiles /></ProtectedRoute>} />
+              <Route path="/society/threads" element={<ProtectedRoute allow={["PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER"]}><Threads /></ProtectedRoute>} />
+              <Route path="/society/api-keys" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ApiKeys /></ProtectedRoute>} />
 
               {/* Society */}
               <Route path="/society/executive" element={<ProtectedRoute allow={["PRESIDENT","VP"]}><ExecutiveDashboard /></ProtectedRoute>} />
