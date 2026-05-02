@@ -4,9 +4,11 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
+import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
-import { ScrollText } from "lucide-react";
+import { ScrollText, RotateCcw } from "lucide-react";
 
 const FILTERS = [
   { id: "ALL", label: "All" },
@@ -27,22 +29,29 @@ const badgeTone: Record<string, string> = {
 
 export default function AdminAuditLogs() {
   const [rows, setRows] = useState<any[]>([]);
-  const [q, setQ] = useState("");
+  const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState<FilterId>("ALL");
+  const [actor, setActor] = useState("");
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [text, setText] = useState("");
 
-  useEffect(() => {
-    let query = supabase.from("audit_logs")
-      .select("*").order("created_at", { ascending: false }).limit(500);
-    if (filter !== "ALL") query = query.eq("category", filter);
-    query.then(({ data }) => setRows(data ?? []));
-  }, [filter]);
+  const load = async () => {
+    setLoading(true);
+    let q = supabase.from("audit_logs").select("*").order("created_at", { ascending: false }).limit(500);
+    if (filter !== "ALL") q = q.eq("category", filter);
+    if (actor.trim()) q = q.ilike("user_email", `%${actor.trim()}%`);
+    if (from) q = q.gte("created_at", new Date(from).toISOString());
+    if (to) q = q.lte("created_at", new Date(to + "T23:59:59").toISOString());
+    if (text.trim()) q = q.ilike("action", `%${text.trim()}%`);
+    const { data } = await q;
+    setRows(data ?? []);
+    setLoading(false);
+  };
 
-  const filtered = rows.filter((r) => {
-    const s = q.toLowerCase();
-    if (!s) return true;
-    return [r.user_email, r.action, r.category, JSON.stringify(r.metadata ?? {})]
-      .filter(Boolean).some((v: string) => v.toLowerCase().includes(s));
-  });
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [filter]);
+
+  const reset = () => { setActor(""); setFrom(""); setTo(""); setText(""); setFilter("ALL"); };
 
   return (
     <div className="space-y-6">
@@ -53,8 +62,30 @@ export default function AdminAuditLogs() {
           </h1>
           <p className="text-muted-foreground mt-1">Approval activity for budgets, events, and role changes.</p>
         </div>
-        <Input placeholder="Search action, email, metadata…" value={q} onChange={(e) => setQ(e.target.value)} className="max-w-xs" />
       </div>
+
+      <Card className="p-4 grid gap-3 md:grid-cols-5">
+        <div>
+          <Label className="text-xs">Actor email</Label>
+          <Input value={actor} onChange={(e) => setActor(e.target.value)} placeholder="name@univ.edu" />
+        </div>
+        <div>
+          <Label className="text-xs">Action contains</Label>
+          <Input value={text} onChange={(e) => setText(e.target.value)} placeholder="DECISION" />
+        </div>
+        <div>
+          <Label className="text-xs">From</Label>
+          <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
+        </div>
+        <div>
+          <Label className="text-xs">To</Label>
+          <Input type="date" value={to} onChange={(e) => setTo(e.target.value)} />
+        </div>
+        <div className="flex items-end gap-2">
+          <Button onClick={load} className="flex-1">Apply</Button>
+          <Button variant="outline" onClick={() => { reset(); setTimeout(load, 0); }}><RotateCcw className="h-4 w-4" /></Button>
+        </div>
+      </Card>
 
       <Tabs value={filter} onValueChange={(v) => setFilter(v as FilterId)}>
         <TabsList>
@@ -74,7 +105,8 @@ export default function AdminAuditLogs() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {filtered.map((r) => (
+            {loading && <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">Loading…</TableCell></TableRow>}
+            {!loading && rows.map((r) => (
               <TableRow key={r.id}>
                 <TableCell className="text-sm whitespace-nowrap">{format(new Date(r.created_at), "PPp")}</TableCell>
                 <TableCell className="text-sm">{r.user_email ?? "—"}</TableCell>
@@ -89,7 +121,7 @@ export default function AdminAuditLogs() {
                 </TableCell>
               </TableRow>
             ))}
-            {filtered.length === 0 && (
+            {!loading && rows.length === 0 && (
               <TableRow><TableCell colSpan={5} className="text-center text-muted-foreground py-8">No matching log entries</TableCell></TableRow>
             )}
           </TableBody>

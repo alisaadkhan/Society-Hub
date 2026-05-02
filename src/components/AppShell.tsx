@@ -9,6 +9,7 @@ import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
   Calendar, Kanban, ScanLine, Megaphone, FileText, ScrollText, Trophy, Bell,
+  TrendingUp, FolderOpen, MessageSquare, KeyRound, GraduationCap,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
@@ -23,6 +24,7 @@ const NAV: NavItem[] = [
   { to: "/admin/report",            label: "Global Report",    icon: FileSpreadsheet,  allow: ["SUPER_ADMIN"] },
   { to: "/admin/security",          label: "Security Logs",    icon: ShieldCheck,      allow: ["SUPER_ADMIN"] },
   { to: "/admin/audit",             label: "Audit Logs",       icon: ScrollText,       allow: ["SUPER_ADMIN"] },
+  { to: "/admin/university",        label: "University View",  icon: GraduationCap,    allow: ["SUPER_ADMIN"] },
 
   { to: "/society/executive",       label: "Executive",        icon: LayoutDashboard,  allow: ["PRESIDENT","VP"] },
   { to: "/society/report",          label: "Society Report",   icon: FileText,         allow: ["PRESIDENT","VP"] },
@@ -32,6 +34,9 @@ const NAV: NavItem[] = [
   { to: "/society/media",           label: "Media Calendar",   icon: Megaphone,        allow: ["PRESIDENT","VP","MEDIA_HEAD"] },
   { to: "/society/roles",           label: "Manage Roles",     icon: UserCog,          allow: ["PRESIDENT","VP"] },
   { to: "/society/requests",        label: "Join Requests",    icon: GitPullRequest,   allow: ["PRESIDENT","VP"] },
+  { to: "/society/files",           label: "Files",            icon: FolderOpen,       allow: ["PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER"] },
+  { to: "/society/threads",         label: "Threads",          icon: MessageSquare,    allow: ["PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER"] },
+  { to: "/society/api-keys",        label: "API Keys",         icon: KeyRound,         allow: ["PRESIDENT","VP"] },
 
   { to: "/society/finance",         label: "Finance",          icon: Wallet,           allow: ["ACCOUNTANT"] },
   { to: "/society/transactions",    label: "Ledger",           icon: Receipt,          allow: ["ACCOUNTANT"] },
@@ -40,6 +45,7 @@ const NAV: NavItem[] = [
   { to: "/scan",                    label: "Scan QR",          icon: ScanLine,         allow: ["PRESIDENT","VP","EVENT_MANAGER","SECRETARY","ACCOUNTANT","MEDIA_HEAD","MEMBER"] },
   { to: "/member",                  label: "My Society",       icon: Users,            allow: ["MEMBER","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","PRESIDENT","VP","ACCOUNTANT"] },
   { to: "/leaderboard",             label: "Leaderboard",      icon: Trophy,           allow: ["SUPER_ADMIN","PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER","INTERN"] },
+  { to: "/benchmarks",              label: "Benchmarks",       icon: TrendingUp,       allow: ["SUPER_ADMIN","PRESIDENT","VP","ACCOUNTANT"] },
   { to: "/settings/notifications",  label: "Notifications",    icon: Bell,             allow: ["SUPER_ADMIN","PRESIDENT","VP","SECRETARY","EVENT_MANAGER","MEDIA_HEAD","ACCOUNTANT","MEMBER","INTERN"] },
 ];
 

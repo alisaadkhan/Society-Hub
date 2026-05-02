@@ -85,6 +85,11 @@ export function NotificationBell() {
             <div className="text-sm text-muted-foreground text-center py-8">You're all caught up</div>
           )}
           {items.map((n) => {
+            const handleClick = async () => {
+              if (n.read_at) return;
+              await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id);
+              setItems((prev) => prev.map((it) => it.id === n.id ? { ...it, read_at: new Date().toISOString() } : it));
+            };
             const Inner = (
               <div className={`px-3 py-2.5 hover:bg-muted/50 border-b border-border/60 ${!n.read_at ? "bg-muted/30" : ""}`}>
                 <div className="flex items-start gap-2">
@@ -97,10 +102,11 @@ export function NotificationBell() {
                 </div>
               </div>
             );
+            // Always prefer deep_link_path over generic link.
             const target = n.deep_link_path || n.link;
             return target ? (
-              <Link key={n.id} to={target}>{Inner}</Link>
-            ) : <div key={n.id}>{Inner}</div>;
+              <Link key={n.id} to={target} onClick={handleClick}>{Inner}</Link>
+            ) : <button key={n.id} onClick={handleClick} className="text-left w-full">{Inner}</button>;
           })}
         </div>
       </PopoverContent>

@@ -1,7 +1,15 @@
-// Assign or remove a society role for a member. President/VP only.
-import { requireUser, userHasRole, getUserSocietyId, notify, audit, corsHeaders, json } from "../_shared/auth.ts";
+// Assign or remove a society role for a member with optional expiry. President/VP only.
+import { z } from "https://esm.sh/zod@3.23.8";
+import { requireUser, userHasRole, getUserSocietyId, notify, audit, corsHeaders, json, parseBody, rateLimit, tooManyRequests } from "../_shared/auth.ts";
 
-const ASSIGNABLE = ["MEMBER", "INTERN", "SECRETARY", "ACCOUNTANT", "EVENT_MANAGER", "MEDIA_HEAD"];
+const ASSIGNABLE = ["MEMBER", "INTERN", "SECRETARY", "ACCOUNTANT", "EVENT_MANAGER", "MEDIA_HEAD"] as const;
+
+const Body = z.object({
+  target_user_id: z.string().uuid(),
+  role: z.enum(ASSIGNABLE),
+  action: z.enum(["add", "remove"]),
+  expires_at: z.string().datetime().optional(), // ISO 8601
+});
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
@@ -11,40 +19,41 @@ Deno.serve(async (req) => {
   if (ctx instanceof Response) return ctx;
   const { userId, email, admin } = ctx;
 
-  let body: any;
-  try { body = await req.json(); } catch { return json({ error: "Invalid JSON" }, 400); }
-  const { target_user_id, role, action } = body ?? {};
-  if (!target_user_id || !ASSIGNABLE.includes(role) || !["add", "remove"].includes(action)) {
-    return json({ error: "target_user_id, role, action (add|remove) required" }, 400);
-  }
+  if (!(await rateLimit(admin, `assign-role:${userId}`, 60, 60))) return tooManyRequests();
+
+  const body = await parseBody(req, Body);
+  if (body instanceof Response) return body;
 
   const isExec = await userHasRole(admin, userId, ["PRESIDENT", "VP", "SUPER_ADMIN"]);
   if (!isExec) return json({ error: "Forbidden: executive role required" }, 403);
 
   const sid = await getUserSocietyId(admin, userId);
-  const targetSid = await getUserSocietyId(admin, target_user_id);
+  const targetSid = await getUserSocietyId(admin, body.target_user_id);
   const isSuper = await userHasRole(admin, userId, ["SUPER_ADMIN"]);
   if (!isSuper && (!sid || sid !== targetSid)) return json({ error: "Member not in your society" }, 403);
 
-  if (action === "add") {
+  if (body.action === "add") {
     const { error } = await admin.from("user_roles")
-      .insert({ user_id: target_user_id, role, society_id: targetSid })
-      .select().maybeSingle();
-    if (error && !error.message.includes("duplicate")) return json({ error: error.message }, 500);
+      .upsert({ user_id: body.target_user_id, role: body.role, society_id: targetSid, expires_at: body.expires_at ?? null },
+              { onConflict: "user_id,role" });
+    if (error) return json({ error: error.message }, 500);
   } else {
-    if (role === "MEMBER") return json({ error: "Cannot remove base MEMBER role" }, 400);
+    if (body.role === "MEMBER") return json({ error: "Cannot remove base MEMBER role" }, 400);
     const { error } = await admin.from("user_roles")
-      .delete().eq("user_id", target_user_id).eq("role", role);
+      .delete().eq("user_id", body.target_user_id).eq("role", body.role);
     if (error) return json({ error: error.message }, 500);
   }
 
   await notify(admin, {
-    user_ids: [target_user_id],
+    user_ids: [body.target_user_id],
     society_id: targetSid,
-    title: action === "add" ? `Role assigned: ${role}` : `Role removed: ${role}`,
+    title: body.action === "add" ? `Role assigned: ${body.role}` : `Role removed: ${body.role}`,
+    body: body.expires_at ? `Expires ${new Date(body.expires_at).toLocaleString()}` : undefined,
     category: "INFO",
     kind: "ROLE",
   });
-  await audit(admin, "ROLE_CHANGE", userId, email, { target_user_id, role, action }, "ROLE");
+  await audit(admin, "ROLE_CHANGE", userId, email,
+    { target_user_id: body.target_user_id, role: body.role, action: body.action, expires_at: body.expires_at ?? null },
+    "ROLE");
   return json({ ok: true });
 });
