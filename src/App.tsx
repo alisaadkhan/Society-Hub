@@ -23,6 +23,11 @@ import GlobalReport from "./pages/admin/GlobalReport";
 import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
 import Leaderboard from "./pages/Leaderboard";
 import NotificationPreferences from "./pages/NotificationPreferences";
+import Benchmarks from "./pages/Benchmarks";
+import UniversityDashboard from "./pages/admin/UniversityDashboard";
+import SocietyFiles from "./pages/society/SocietyFiles";
+import Threads from "./pages/society/Threads";
+import ApiKeys from "./pages/society/ApiKeys";
 
 import ExecutiveDashboard from "./pages/society/ExecutiveDashboard";
 import SocietyReport from "./pages/society/SocietyReport";
