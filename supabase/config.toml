@@ -20,3 +20,9 @@ verify_jwt = true
 
 [functions.publish-due-posts]
 verify_jwt = false
+
+[functions.public-api]
+verify_jwt = false
+
+[functions.expire-roles]
+verify_jwt = false
