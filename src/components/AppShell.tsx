@@ -9,6 +9,7 @@ import {
   LayoutDashboard, Building2, ShieldCheck, Wallet, Receipt, Users,
   GitPullRequest, LogOut, FileSpreadsheet, GavelIcon, UserCog,
   Calendar, Kanban, ScanLine, Megaphone, FileText, ScrollText, Trophy, Bell,
+  TrendingUp, FolderOpen, MessageSquare, KeyRound, GraduationCap,
 } from "lucide-react";
 import type { Database } from "@/integrations/supabase/types";
 
