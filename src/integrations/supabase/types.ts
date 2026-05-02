@@ -14,6 +14,45 @@ export type Database = {
   }
   public: {
     Tables: {
+      api_keys: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          last_used_at: string | null
+          name: string
+          revoked_at: string | null
+          scopes: string[]
+          society_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          last_used_at?: string | null
+          name: string
+          revoked_at?: string | null
+          scopes?: string[]
+          society_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          last_used_at?: string | null
+          name?: string
+          revoked_at?: string | null
+          scopes?: string[]
+          society_id?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -190,6 +229,13 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "budgets_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
       }
       content_posts: {
@@ -259,6 +305,13 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "content_posts_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
       }
       event_attendance: {
@@ -290,10 +343,66 @@ export type Database = {
           },
         ]
       }
+      event_feedback: {
+        Row: {
+          comment: string | null
+          created_at: string
+          event_id: string
+          id: string
+          rating: number
+          user_id: string
+        }
+        Insert: {
+          comment?: string | null
+          created_at?: string
+          event_id: string
+          id?: string
+          rating: number
+          user_id: string
+        }
+        Update: {
+          comment?: string | null
+          created_at?: string
+          event_id?: string
+          id?: string
+          rating?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      event_rsvps: {
+        Row: {
+          created_at: string
+          event_id: string
+          id: string
+          status: Database["public"]["Enums"]["rsvp_status"]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_id: string
+          id?: string
+          status?: Database["public"]["Enums"]["rsvp_status"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string
+          id?: string
+          status?: Database["public"]["Enums"]["rsvp_status"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       events: {
         Row: {
+          allow_waitlist: boolean
           attendance_count: number
           budget_allocated: number
+          capacity: number | null
           created_at: string
           created_by: string | null
           description: string | null
@@ -308,8 +417,10 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          allow_waitlist?: boolean
           attendance_count?: number
           budget_allocated?: number
+          capacity?: number | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -324,8 +435,10 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          allow_waitlist?: boolean
           attendance_count?: number
           budget_allocated?: number
+          capacity?: number | null
           created_at?: string
           created_by?: string | null
           description?: string | null
@@ -346,6 +459,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "societies"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "events_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
           },
         ]
       }
@@ -390,6 +510,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "societies"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "join_requests_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
           },
         ]
       }
@@ -495,6 +622,13 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "profiles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
       }
       publish_logs: {
@@ -537,6 +671,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      rate_limits: {
+        Row: {
+          bucket_key: string
+          count: number
+          created_at: string
+          id: number
+          window_started_at: string
+        }
+        Insert: {
+          bucket_key: string
+          count?: number
+          created_at?: string
+          id?: number
+          window_started_at?: string
+        }
+        Update: {
+          bucket_key?: string
+          count?: number
+          created_at?: string
+          id?: number
+          window_started_at?: string
+        }
+        Relationships: []
       }
       social_accounts: {
         Row: {
@@ -586,6 +744,13 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "social_accounts_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
       }
       societies: {
@@ -631,6 +796,42 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      society_assets: {
+        Row: {
+          created_at: string
+          id: string
+          kind: string
+          mime_type: string | null
+          name: string
+          size_bytes: number | null
+          society_id: string
+          storage_path: string
+          uploaded_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          name: string
+          size_bytes?: number | null
+          society_id: string
+          storage_path: string
+          uploaded_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          kind?: string
+          mime_type?: string | null
+          name?: string
+          size_bytes?: number | null
+          society_id?: string
+          storage_path?: string
+          uploaded_by?: string | null
+        }
+        Relationships: []
       }
       tasks: {
         Row: {
@@ -690,7 +891,62 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "tasks_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
+      }
+      thread_messages: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          thread_id: string
+        }
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          id?: string
+          thread_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          thread_id?: string
+        }
+        Relationships: []
+      }
+      threads: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          society_id: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          society_id: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          society_id?: string
+          title?: string
+        }
+        Relationships: []
       }
       transactions: {
         Row: {
@@ -740,6 +996,13 @@ export type Database = {
             referencedRelation: "societies"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "transactions_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
         ]
       }
       universities: {
@@ -769,6 +1032,7 @@ export type Database = {
       user_roles: {
         Row: {
           created_at: string
+          expires_at: string | null
           id: string
           role: Database["public"]["Enums"]["app_role"]
           society_id: string | null
@@ -776,6 +1040,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          expires_at?: string | null
           id?: string
           role: Database["public"]["Enums"]["app_role"]
           society_id?: string | null
@@ -783,6 +1048,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          expires_at?: string | null
           id?: string
           role?: Database["public"]["Enums"]["app_role"]
           society_id?: string | null
@@ -795,6 +1061,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "societies"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "user_roles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
           },
         ]
       }
@@ -836,6 +1109,54 @@ export type Database = {
             columns: ["society_id"]
             isOneToOne: false
             referencedRelation: "societies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "profiles_society_id_fkey"
+            columns: ["society_id"]
+            isOneToOne: false
+            referencedRelation: "society_benchmarks"
+            referencedColumns: ["society_id"]
+          },
+        ]
+      }
+      society_benchmarks: {
+        Row: {
+          approved_budget: number | null
+          display_name: string | null
+          events_approved: number | null
+          is_self: boolean | null
+          member_count: number | null
+          society_id: string | null
+          total_attendance: number | null
+          university_id: string | null
+        }
+        Insert: {
+          approved_budget?: never
+          display_name?: never
+          events_approved?: never
+          is_self?: never
+          member_count?: never
+          society_id?: string | null
+          total_attendance?: never
+          university_id?: string | null
+        }
+        Update: {
+          approved_budget?: never
+          display_name?: never
+          events_approved?: never
+          is_self?: never
+          member_count?: never
+          society_id?: string | null
+          total_attendance?: never
+          university_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "societies_university_id_fkey"
+            columns: ["university_id"]
+            isOneToOne: false
+            referencedRelation: "universities"
             referencedColumns: ["id"]
           },
         ]
@@ -885,6 +1206,7 @@ export type Database = {
         | "CANCELLED"
       join_request_status: "PENDING" | "APPROVED" | "REJECTED"
       publish_target: "INSTAGRAM"
+      rsvp_status: "GOING" | "WAITLIST" | "CANCELLED"
       society_status: "PENDING_APPROVAL" | "ACTIVE" | "SUSPENDED"
       task_priority: "LOW" | "MEDIUM" | "HIGH"
       task_status: "TODO" | "IN_PROGRESS" | "DONE"
@@ -1046,6 +1368,7 @@ export const Constants = {
       event_status: ["DRAFT", "PROPOSED", "APPROVED", "COMPLETED", "CANCELLED"],
       join_request_status: ["PENDING", "APPROVED", "REJECTED"],
       publish_target: ["INSTAGRAM"],
+      rsvp_status: ["GOING", "WAITLIST", "CANCELLED"],
       society_status: ["PENDING_APPROVAL", "ACTIVE", "SUSPENDED"],
       task_priority: ["LOW", "MEDIUM", "HIGH"],
       task_status: ["TODO", "IN_PROGRESS", "DONE"],
