@@ -553,9 +553,14 @@ export type Database = {
           category: string
           created_at: string
           deep_link_path: string | null
+          delivered_at: string | null
+          delivery_attempts: number
           id: string
+          idempotency_key: string | null
+          last_attempt_error: string | null
           link: string | null
           read_at: string | null
+          scheduled_for: string | null
           society_id: string | null
           title: string
           user_id: string
@@ -565,9 +570,14 @@ export type Database = {
           category?: string
           created_at?: string
           deep_link_path?: string | null
+          delivered_at?: string | null
+          delivery_attempts?: number
           id?: string
+          idempotency_key?: string | null
+          last_attempt_error?: string | null
           link?: string | null
           read_at?: string | null
+          scheduled_for?: string | null
           society_id?: string | null
           title: string
           user_id: string
@@ -577,9 +587,14 @@ export type Database = {
           category?: string
           created_at?: string
           deep_link_path?: string | null
+          delivered_at?: string | null
+          delivery_attempts?: number
           id?: string
+          idempotency_key?: string | null
+          last_attempt_error?: string | null
           link?: string | null
           read_at?: string | null
+          scheduled_for?: string | null
           society_id?: string | null
           title?: string
           user_id?: string
@@ -804,6 +819,8 @@ export type Database = {
           kind: string
           mime_type: string | null
           name: string
+          scan_checked_at: string | null
+          scan_status: string
           size_bytes: number | null
           society_id: string
           storage_path: string
@@ -815,6 +832,8 @@ export type Database = {
           kind?: string
           mime_type?: string | null
           name: string
+          scan_checked_at?: string | null
+          scan_status?: string
           size_bytes?: number | null
           society_id: string
           storage_path: string
@@ -826,6 +845,8 @@ export type Database = {
           kind?: string
           mime_type?: string | null
           name?: string
+          scan_checked_at?: string | null
+          scan_status?: string
           size_bytes?: number | null
           society_id?: string
           storage_path?: string
