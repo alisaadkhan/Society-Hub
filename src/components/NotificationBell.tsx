@@ -5,7 +5,8 @@ import { Bell, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { formatDistanceToNow } from "date-fns";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { toast } from "sonner";
 
 interface Notification {
   id: string;
@@ -24,8 +25,17 @@ const dotColor: Record<string, string> = {
   INFO: "bg-primary",
 };
 
+// Match supported deep links: /society/events/<uuid>, /society/budgets/<uuid>(#line-<uuid>)?, /society/threads/<uuid>
+const PATTERNS: Array<{ re: RegExp; kind: "EVENT" | "BUDGET" | "BUDGET_LINE" | "THREAD"; idGroup: number }> = [
+  { re: /^\/society\/events\/([0-9a-f-]{36})\b/i, kind: "EVENT", idGroup: 1 },
+  { re: /^\/society\/budgets\/[0-9a-f-]{36}#line-([0-9a-f-]{36})\b/i, kind: "BUDGET_LINE", idGroup: 1 },
+  { re: /^\/society\/budgets\/([0-9a-f-]{36})\b/i, kind: "BUDGET", idGroup: 1 },
+  { re: /^\/society\/threads\/([0-9a-f-]{36})\b/i, kind: "THREAD", idGroup: 1 },
+];
+
 export function NotificationBell() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [items, setItems] = useState<Notification[]>([]);
 
   const load = async () => {
@@ -59,6 +69,33 @@ export function NotificationBell() {
     load();
   };
 
+  const handleNotificationClick = async (n: Notification) => {
+    if (!n.read_at) {
+      await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id);
+      setItems((prev) => prev.map((it) => it.id === n.id ? { ...it, read_at: new Date().toISOString() } : it));
+    }
+    const target = n.deep_link_path || n.link;
+    if (!target) return;
+
+    // Try to match a known deep-link pattern; if so, validate via edge function.
+    for (const p of PATTERNS) {
+      const m = target.match(p.re);
+      if (m) {
+        const { data, error } = await supabase.functions.invoke("resolve-deep-link", {
+          body: { kind: p.kind, id: m[p.idGroup] },
+        });
+        if (error || !data?.ok) {
+          toast.error(data?.reason === "forbidden" ? "You don't have access to this item" : "Link no longer available");
+          return;
+        }
+        navigate(data.path);
+        return;
+      }
+    }
+    // Generic safe relative path only
+    if (target.startsWith("/")) navigate(target);
+  };
+
   return (
     <Popover>
       <PopoverTrigger asChild>
@@ -84,13 +121,8 @@ export function NotificationBell() {
           {items.length === 0 && (
             <div className="text-sm text-muted-foreground text-center py-8">You're all caught up</div>
           )}
-          {items.map((n) => {
-            const handleClick = async () => {
-              if (n.read_at) return;
-              await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", n.id);
-              setItems((prev) => prev.map((it) => it.id === n.id ? { ...it, read_at: new Date().toISOString() } : it));
-            };
-            const Inner = (
+          {items.map((n) => (
+            <button key={n.id} onClick={() => handleNotificationClick(n)} className="text-left w-full">
               <div className={`px-3 py-2.5 hover:bg-muted/50 border-b border-border/60 ${!n.read_at ? "bg-muted/30" : ""}`}>
                 <div className="flex items-start gap-2">
                   <div className={`h-2 w-2 mt-1.5 rounded-full shrink-0 ${dotColor[n.category] ?? "bg-muted"}`} />
@@ -101,13 +133,8 @@ export function NotificationBell() {
                   </div>
                 </div>
               </div>
-            );
-            // Always prefer deep_link_path over generic link.
-            const target = n.deep_link_path || n.link;
-            return target ? (
-              <Link key={n.id} to={target} onClick={handleClick}>{Inner}</Link>
-            ) : <button key={n.id} onClick={handleClick} className="text-left w-full">{Inner}</button>;
-          })}
+            </button>
+          ))}
         </div>
       </PopoverContent>
     </Popover>

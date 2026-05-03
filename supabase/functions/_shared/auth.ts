@@ -131,13 +131,43 @@ const NotifySchema = z.object({
   link: z.string().max(500).optional(),
   deep_link_path: z.string().max(500).optional(),
   kind: z.enum(["BUDGET","EVENT","ROLE","GENERAL"]).optional(),
+  scheduled_for: z.string().datetime().optional(),
+  idempotency_key: z.string().max(120).optional(),
 });
 
+// Insert with retry. Uses idempotency_key (unique per user) to dedupe.
+async function insertWithRetry(admin: SupabaseClient, rows: any[], maxAttempts = 3) {
+  let attempt = 0;
+  while (attempt < maxAttempts) {
+    attempt++;
+    const { error } = await admin.from("notifications").upsert(rows, {
+      onConflict: "user_id,idempotency_key", ignoreDuplicates: true,
+    });
+    if (!error) return;
+    // log attempt error for the rows already inserted (best-effort)
+    if (attempt >= maxAttempts) {
+      console.error("notify insert failed after retries", error.message);
+      // Persist failure markers if any rows were partially queued
+      try {
+        await admin.from("notifications").update({
+          last_attempt_error: error.message,
+          delivery_attempts: attempt,
+        }).in("idempotency_key", rows.map((r) => r.idempotency_key).filter(Boolean));
+      } catch (_) { /* ignore */ }
+      throw error;
+    }
+    await new Promise((r) => setTimeout(r, 200 * attempt));
+  }
+}
+
 export async function notify(admin: SupabaseClient, params: z.infer<typeof NotifySchema>) {
-  const parsed = NotifySchema.parse(params); // throws → 500 — these are server-built payloads
+  const parsed = NotifySchema.parse(params);
   const kind = parsed.kind ?? "GENERAL";
   const recipients = await filterByPreferences(admin, parsed.user_ids, kind);
   if (recipients.length === 0) return;
+  const now = new Date();
+  const scheduled = parsed.scheduled_for ? new Date(parsed.scheduled_for) : null;
+  const isImmediate = !scheduled || scheduled <= now;
   const rows = recipients.map((uid) => ({
     user_id: uid,
     society_id: parsed.society_id ?? null,
@@ -146,8 +176,12 @@ export async function notify(admin: SupabaseClient, params: z.infer<typeof Notif
     category: parsed.category ?? "INFO",
     link: parsed.link,
     deep_link_path: parsed.deep_link_path ?? parsed.link ?? null,
+    scheduled_for: scheduled ? scheduled.toISOString() : null,
+    idempotency_key: parsed.idempotency_key ? `${parsed.idempotency_key}:${uid}` : null,
+    delivered_at: isImmediate ? new Date().toISOString() : null,
+    delivery_attempts: isImmediate ? 1 : 0,
   }));
-  await admin.from("notifications").insert(rows);
+  await insertWithRetry(admin, rows);
 }
 
 const AuditSchema = z.object({
