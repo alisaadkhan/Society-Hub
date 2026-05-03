@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { format } from "date-fns";
-import { ScrollText, RotateCcw } from "lucide-react";
+import { ScrollText, RotateCcw, Download } from "lucide-react";
+import { toast } from "sonner";
 
 const FILTERS = [
   { id: "ALL", label: "All" },
@@ -53,6 +54,24 @@ export default function AdminAuditLogs() {
 
   const reset = () => { setActor(""); setFrom(""); setTo(""); setText(""); setFilter("ALL"); };
 
+  const exportCsv = async (dataset: "audit_logs" | "reputation") => {
+    const body: any = { dataset };
+    if (dataset === "audit_logs") {
+      if (filter !== "ALL") body.category = filter;
+      if (actor.trim()) body.actor = actor.trim();
+      if (text.trim()) body.action_contains = text.trim();
+      if (from) body.from = new Date(from).toISOString();
+      if (to) body.to = new Date(to + "T23:59:59").toISOString();
+    }
+    const { data, error } = await supabase.functions.invoke("export-csv", { body });
+    if (error) { toast.error(error.message); return; }
+    const blob = data instanceof Blob ? data : new Blob([typeof data === "string" ? data : ""], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = `${dataset}-${Date.now()}.csv`;
+    a.click(); URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-end justify-between flex-wrap gap-4">
@@ -61,6 +80,14 @@ export default function AdminAuditLogs() {
             <ScrollText className="h-7 w-7" /> Audit Logs
           </h1>
           <p className="text-muted-foreground mt-1">Approval activity for budgets, events, and role changes.</p>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={() => exportCsv("audit_logs")}>
+            <Download className="h-4 w-4 mr-2" /> Export audit CSV
+          </Button>
+          <Button variant="outline" onClick={() => exportCsv("reputation")}>
+            <Download className="h-4 w-4 mr-2" /> Export reputation CSV
+          </Button>
         </div>
       </div>
 
