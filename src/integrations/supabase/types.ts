@@ -711,9 +711,34 @@ export type Database = {
         }
         Relationships: []
       }
+      social_account_secrets: {
+        Row: {
+          access_token: string
+          social_account_id: string
+          updated_at: string
+        }
+        Insert: {
+          access_token: string
+          social_account_id: string
+          updated_at?: string
+        }
+        Update: {
+          access_token?: string
+          social_account_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "social_account_secrets_social_account_id_fkey"
+            columns: ["social_account_id"]
+            isOneToOne: true
+            referencedRelation: "social_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       social_accounts: {
         Row: {
-          access_token: string | null
           account_username: string | null
           connected_by: string | null
           created_at: string
@@ -726,7 +751,6 @@ export type Database = {
           updated_at: string
         }
         Insert: {
-          access_token?: string | null
           account_username?: string | null
           connected_by?: string | null
           created_at?: string
@@ -739,7 +763,6 @@ export type Database = {
           updated_at?: string
         }
         Update: {
-          access_token?: string | null
           account_username?: string | null
           connected_by?: string | null
           created_at?: string
