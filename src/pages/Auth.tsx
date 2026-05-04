@@ -76,7 +76,7 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2 bg-background">
+    <main className="min-h-screen grid lg:grid-cols-2 bg-background">
       <div className="hidden lg:flex flex-col justify-between p-12 border-r border-border">
         <div>
           <div className="font-display text-2xl font-semibold">SocietyOS</div>
