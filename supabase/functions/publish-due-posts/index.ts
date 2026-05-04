@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
 
     try {
       const externalId = await publishToInstagram(
-        acct.ig_business_account_id, acct.access_token, post.image_url, post.caption ?? "",
+        acct.ig_business_account_id, accessToken, post.image_url, post.caption ?? "",
       );
       await supabase.from("content_posts").update({
         status: "PUBLISHED", external_post_id: externalId,
