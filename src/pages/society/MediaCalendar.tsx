@@ -21,7 +21,7 @@ type ContentPost = {
   last_error: string | null; published_at: string | null;
 };
 
-type SocialAccount = { id: string; account_username: string | null; ig_business_account_id: string | null; access_token: string | null; token_expires_at: string | null };
+type SocialAccount = { id: string; account_username: string | null; ig_business_account_id: string | null; token_expires_at: string | null };
 
 const STATUS_TONE: Record<string, string> = {
   DRAFT: "bg-muted text-muted-foreground",
