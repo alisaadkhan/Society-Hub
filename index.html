@@ -22,8 +22,42 @@
   <meta property="og:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/20acaecb-d23d-440e-991f-195db6d8f12e/id-preview-c9cb2f40--97a9979d-268e-4093-aacd-80e837906639.lovable.app-1777813476126.png">
   <meta name="twitter:image" content="https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/20acaecb-d23d-440e-991f-195db6d8f12e/id-preview-c9cb2f40--97a9979d-268e-4093-aacd-80e837906639.lovable.app-1777813476126.png">
 </head>
+  <style>
+    html,body{margin:0;background:#0b0b0f;color:#fafafa;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    #initial-splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#0b0b0f;z-index:9999}
+    #initial-splash .logo{width:64px;height:64px;border-radius:14px;background:hsl(263,70%,60%);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:28px;font-family:Georgia,serif}
+    #initial-splash .title{font-size:18px;font-weight:600}
+    #initial-splash .sub{font-size:12px;opacity:.6}
+    #initial-splash .bar{width:140px;height:3px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+    #initial-splash .bar i{display:block;height:100%;width:33%;background:hsl(263,70%,60%);border-radius:99px;animation:sp 1.2s ease-in-out infinite}
+    @keyframes sp{0%{transform:translateX(-100%)}100%{transform:translateX(400%)}}
+  </style>
+</head>
   <body>
+    <div id="initial-splash" aria-hidden="true">
+      <div class="logo">S</div>
+      <div style="text-align:center">
+        <div class="title">SocietyOS</div>
+        <div class="sub">University society management</div>
+      </div>
+      <div class="bar"><i></i></div>
+    </div>
     <div id="root"></div>
+    <script>
+      // Remove the static splash once React has mounted real content.
+      (function(){
+        var root=document.getElementById('root');
+        if(!root)return;
+        var obs=new MutationObserver(function(){
+          if(root.childNodes.length){
+            var s=document.getElementById('initial-splash');
+            if(s)s.remove();
+            obs.disconnect();
+          }
+        });
+        obs.observe(root,{childList:true});
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
