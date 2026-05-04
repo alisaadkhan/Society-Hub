@@ -85,16 +85,23 @@ Deno.serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    await supabase.from("social_accounts").upsert({
+    const { data: acct } = await supabase.from("social_accounts").upsert({
       society_id: societyId,
       platform: "INSTAGRAM",
       ig_business_account_id: igId,
       fb_page_id: pageId,
-      access_token: pageToken,
       token_expires_at: expiresIn ? new Date(Date.now() + expiresIn * 1000).toISOString() : null,
       account_username: igUsername,
       connected_by: userId,
-    }, { onConflict: "society_id,platform" });
+    }, { onConflict: "society_id,platform" }).select("id").single();
+
+    if (acct?.id) {
+      await supabase.from("social_account_secrets").upsert({
+        social_account_id: acct.id,
+        access_token: pageToken,
+        updated_at: new Date().toISOString(),
+      });
+    }
 
     return back({ connected: "1", username: igUsername });
   } catch (e) {
