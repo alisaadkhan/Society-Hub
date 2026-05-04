@@ -42,10 +42,56 @@ Deno.serve(async (req) => {
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
   );
 
-  // Optional: allow targeting a single post (for "Publish now" button)
+  // Authentication: either cron secret OR a privileged user JWT.
+  const cronSecret = Deno.env.get("CRON_SECRET");
+  const providedCron = req.headers.get("x-cron-secret");
+  const isCron = cronSecret && providedCron && providedCron === cronSecret;
+
   let onlyId: string | null = null;
   if (req.method === "POST") {
     try { onlyId = (await req.json())?.post_id ?? null; } catch { /* noop */ }
+  }
+
+  if (!isCron) {
+    // Require authenticated SUPER_ADMIN or MEDIA_HEAD; restrict to their society's post.
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.toLowerCase().startsWith("bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const jwt = authHeader.slice(7);
+    const { data: u, error: ue } = await supabase.auth.getUser(jwt);
+    if (ue || !u.user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: roles } = await supabase.from("user_roles").select("role,expires_at").eq("user_id", u.user.id);
+    const now = Date.now();
+    const allowed = (roles ?? []).some((r: any) =>
+      ["SUPER_ADMIN", "MEDIA_HEAD", "PRESIDENT", "VP"].includes(r.role) &&
+      (!r.expires_at || new Date(r.expires_at).getTime() > now)
+    );
+    if (!allowed) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // Manual path requires a specific post_id and society ownership check.
+    if (!onlyId) {
+      return new Response(JSON.stringify({ error: "post_id required for manual publishing" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const { data: prof } = await supabase.from("profiles").select("society_id").eq("id", u.user.id).maybeSingle();
+    const { data: post } = await supabase.from("content_posts").select("society_id").eq("id", onlyId).maybeSingle();
+    const isSuperAdmin = (roles ?? []).some((r: any) => r.role === "SUPER_ADMIN");
+    if (!post || (!isSuperAdmin && post.society_id !== prof?.society_id)) {
+      return new Response(JSON.stringify({ error: "Forbidden" }), {
+        status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
   }
 
   const q = supabase.from("content_posts")
@@ -57,6 +103,7 @@ Deno.serve(async (req) => {
 
   const { data: due, error } = await q;
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
+
 
   const results: Array<Record<string, unknown>> = [];
 
