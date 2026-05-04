@@ -13,11 +13,11 @@ import { Plus } from "lucide-react";
 interface Props { onCreated?: () => void; }
 
 const randomPwd = () => {
-  // 12-char readable password with mixed classes
+  // 12-char readable password using cryptographically secure RNG
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-  let out = "";
-  for (let i = 0; i < 10; i++) out += chars[Math.floor(Math.random() * chars.length)];
-  return out + "!2";
+  const arr = new Uint8Array(10);
+  crypto.getRandomValues(arr);
+  return Array.from(arr).map((b) => chars[b % chars.length]).join("") + "!2";
 };
 
 export const CreateSocietyDialog = ({ onCreated }: Props) => {
