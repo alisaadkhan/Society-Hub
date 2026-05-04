@@ -43,8 +43,9 @@ Deno.serve(async (req) => {
   }
   if (path === "members") {
     if (!requireScope("read:members")) return json({ error: "Scope read:members required" }, 403);
+    // PII safety: do NOT expose email through the public API.
     const { data } = await admin.from("profiles")
-      .select("id,name,email").eq("society_id", key.society_id).limit(500);
+      .select("id,name").eq("society_id", key.society_id).limit(500);
     return json({ data: data ?? [] });
   }
   if (path === "budgets") {

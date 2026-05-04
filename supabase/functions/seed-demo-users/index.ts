@@ -1,10 +1,11 @@
 // One-shot demo seeder. Idempotent. Creates demo accounts and assigns roles.
-// Call: POST /functions/v1/seed-demo-users
+// SECURITY: Gated by SEED_SECRET header to prevent unauthenticated account creation.
+// Call: POST /functions/v1/seed-demo-users with header `x-seed-secret: <SEED_SECRET>`
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-seed-secret",
 };
 
 const SOCIETY_ID = "22222222-2222-2222-2222-222222222222";
@@ -17,6 +18,16 @@ const DEMO_USERS: Array<{ email: string; password: string; name: string; role: s
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
+  // Require shared secret. If unset, refuse to run (fail-closed).
+  const expected = Deno.env.get("SEED_SECRET");
+  const provided = req.headers.get("x-seed-secret");
+  if (!expected || !provided || provided !== expected) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+
   const supabase = createClient(
     Deno.env.get("SUPABASE_URL")!,
     Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
@@ -25,7 +36,6 @@ Deno.serve(async (req) => {
   const created: Array<Record<string, unknown>> = [];
 
   for (const u of DEMO_USERS) {
-    // Try to find existing user
     const { data: existing } = await supabase.auth.admin.listUsers();
     let userId = existing.users.find((x) => x.email?.toLowerCase() === u.email)?.id;
 
@@ -43,12 +53,10 @@ Deno.serve(async (req) => {
       userId = data.user!.id;
     }
 
-    // Upsert profile (society membership)
     await supabase.from("profiles").upsert({
       id: userId, email: u.email, name: u.name, society_id: SOCIETY_ID,
     });
 
-    // Wipe & set role (avoids stale MEMBER default lingering for intern)
     await supabase.from("user_roles").delete().eq("user_id", userId);
     await supabase.from("user_roles").insert({
       user_id: userId, role: u.role, society_id: SOCIETY_ID,
@@ -56,7 +64,6 @@ Deno.serve(async (req) => {
 
     created.push({ email: u.email, id: userId, role: u.role });
 
-    // Reassign sample tasks to intern
     if (u.role === "INTERN") {
       await supabase.from("tasks")
         .update({ assignee_id: userId })

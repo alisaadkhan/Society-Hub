@@ -120,18 +120,20 @@ export default function AuthPage() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>{loading ? "Signing in…" : "Sign in"}</Button>
               </form>
-              <div className="mt-4 p-3 rounded-md bg-muted border border-border text-xs space-y-1">
-                <div className="font-medium text-foreground mb-1">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
-                <div>admin@nust.edu.pk — Super Admin</div>
-                <div>president@nust.edu.pk — President</div>
-                <div>vp@nust.edu.pk — Vice President</div>
-                <div>accountant@nust.edu.pk — Accountant</div>
-                <div>secretary@nust.edu.pk — Secretary</div>
-                <div>events@nust.edu.pk — Event Manager</div>
-                <div>media@nust.edu.pk — Media Head</div>
-                <div>intern@nust.edu.pk — Intern</div>
-                <div>member@nust.edu.pk — Member</div>
-              </div>
+              {import.meta.env.VITE_SHOW_DEMO_CREDENTIALS === "true" && (
+                <div className="mt-4 p-3 rounded-md bg-muted border border-border text-xs space-y-1">
+                  <div className="font-medium text-foreground mb-1">Demo accounts (password: <code className="text-primary">Demo!2345</code>)</div>
+                  <div>admin@nust.edu.pk — Super Admin</div>
+                  <div>president@nust.edu.pk — President</div>
+                  <div>vp@nust.edu.pk — Vice President</div>
+                  <div>accountant@nust.edu.pk — Accountant</div>
+                  <div>secretary@nust.edu.pk — Secretary</div>
+                  <div>events@nust.edu.pk — Event Manager</div>
+                  <div>media@nust.edu.pk — Media Head</div>
+                  <div>intern@nust.edu.pk — Intern</div>
+                  <div>member@nust.edu.pk — Member</div>
+                </div>
+              )}
             </TabsContent>
             <TabsContent value="signup">
               <form onSubmit={handleSignUp} className="space-y-3">
