@@ -155,6 +155,6 @@ export default function AuthPage() {
           </Tabs>
         </Card>
       </div>
-    </div>
+    </main>
   );
 }
