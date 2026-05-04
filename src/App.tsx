@@ -7,43 +7,44 @@ import { ProtectedRoute } from "@/components/ProtectedRoute";
 import { AppShell } from "@/components/AppShell";
 import { InternShell } from "@/components/InternShell";
 import { SplashScreen } from "@/components/SplashScreen";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
-import AuthPage from "./pages/Auth";
-import Onboarding from "./pages/Onboarding";
-import Scan from "./pages/Scan";
+// Code-split route pages so the initial JS bundle stays small.
+const Index = lazy(() => import("./pages/Index"));
+const NotFound = lazy(() => import("./pages/NotFound"));
+const AuthPage = lazy(() => import("./pages/Auth"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Scan = lazy(() => import("./pages/Scan"));
 
-import AdminDashboard from "./pages/admin/AdminDashboard";
-import SocietyRegistry from "./pages/admin/SocietyRegistry";
-import AdminBudgets from "./pages/admin/AdminBudgets";
-import SecurityLogs from "./pages/admin/SecurityLogs";
-import GlobalReport from "./pages/admin/GlobalReport";
-import AdminAuditLogs from "./pages/admin/AdminAuditLogs";
-import Leaderboard from "./pages/Leaderboard";
-import NotificationPreferences from "./pages/NotificationPreferences";
-import Benchmarks from "./pages/Benchmarks";
-import UniversityDashboard from "./pages/admin/UniversityDashboard";
-import SocietyFiles from "./pages/society/SocietyFiles";
-import Threads from "./pages/society/Threads";
-import ApiKeys from "./pages/society/ApiKeys";
+const AdminDashboard = lazy(() => import("./pages/admin/AdminDashboard"));
+const SocietyRegistry = lazy(() => import("./pages/admin/SocietyRegistry"));
+const AdminBudgets = lazy(() => import("./pages/admin/AdminBudgets"));
+const SecurityLogs = lazy(() => import("./pages/admin/SecurityLogs"));
+const GlobalReport = lazy(() => import("./pages/admin/GlobalReport"));
+const AdminAuditLogs = lazy(() => import("./pages/admin/AdminAuditLogs"));
+const Leaderboard = lazy(() => import("./pages/Leaderboard"));
+const NotificationPreferences = lazy(() => import("./pages/NotificationPreferences"));
+const Benchmarks = lazy(() => import("./pages/Benchmarks"));
+const UniversityDashboard = lazy(() => import("./pages/admin/UniversityDashboard"));
+const SocietyFiles = lazy(() => import("./pages/society/SocietyFiles"));
+const Threads = lazy(() => import("./pages/society/Threads"));
+const ApiKeys = lazy(() => import("./pages/society/ApiKeys"));
 
-import ExecutiveDashboard from "./pages/society/ExecutiveDashboard";
-import SocietyReport from "./pages/society/SocietyReport";
-import BudgetsList from "./pages/society/BudgetsList";
-import BudgetWorkspace from "./pages/society/BudgetWorkspace";
-import ManageRoles from "./pages/society/ManageRoles";
-import JoinRequests from "./pages/society/JoinRequests";
-import TransactionLedger from "./pages/society/TransactionLedger";
-import FiscalReports from "./pages/society/FiscalReports";
-import EventsList from "./pages/society/EventsList";
-import EventDetail from "./pages/society/EventDetail";
-import TaskBoard from "./pages/society/TaskBoard";
-import MediaCalendar from "./pages/society/MediaCalendar";
+const ExecutiveDashboard = lazy(() => import("./pages/society/ExecutiveDashboard"));
+const SocietyReport = lazy(() => import("./pages/society/SocietyReport"));
+const BudgetsList = lazy(() => import("./pages/society/BudgetsList"));
+const BudgetWorkspace = lazy(() => import("./pages/society/BudgetWorkspace"));
+const ManageRoles = lazy(() => import("./pages/society/ManageRoles"));
+const JoinRequests = lazy(() => import("./pages/society/JoinRequests"));
+const TransactionLedger = lazy(() => import("./pages/society/TransactionLedger"));
+const FiscalReports = lazy(() => import("./pages/society/FiscalReports"));
+const EventsList = lazy(() => import("./pages/society/EventsList"));
+const EventDetail = lazy(() => import("./pages/society/EventDetail"));
+const TaskBoard = lazy(() => import("./pages/society/TaskBoard"));
+const MediaCalendar = lazy(() => import("./pages/society/MediaCalendar"));
 
-import InternTasks from "./pages/intern/InternTasks";
-import MemberDashboard from "./pages/MemberDashboard";
+const InternTasks = lazy(() => import("./pages/intern/InternTasks"));
+const MemberDashboard = lazy(() => import("./pages/MemberDashboard"));
 
 const queryClient = new QueryClient();
 
@@ -73,7 +74,8 @@ const App = () => (
       <BrowserRouter>
         <AuthProvider>
           <SplashGate />
-          <Routes>
+          <Suspense fallback={null}>
+            <Routes>
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/onboarding" element={<ProtectedRoute><Onboarding /></ProtectedRoute>} />
             <Route path="/scan" element={<ProtectedRoute><Scan /></ProtectedRoute>} />
@@ -124,7 +126,8 @@ const App = () => (
             </Route>
 
             <Route path="*" element={<NotFound />} />
-          </Routes>
+            </Routes>
+          </Suspense>
         </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
