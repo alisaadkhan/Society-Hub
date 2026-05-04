@@ -94,12 +94,12 @@ Deno.serve(async (req) => {
     }
   }
 
-  const q = supabase.from("content_posts")
+  let q = supabase.from("content_posts")
     .select("*")
     .eq("status", "SCHEDULED")
     .lte("scheduled_for", new Date().toISOString())
     .limit(20);
-  if (onlyId) q.eq("id", onlyId);
+  if (onlyId) q = q.eq("id", onlyId);
 
   const { data: due, error } = await q;
   if (error) return new Response(JSON.stringify({ error: error.message }), { status: 500, headers: corsHeaders });
