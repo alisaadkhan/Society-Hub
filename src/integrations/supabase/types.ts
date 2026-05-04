@@ -1208,13 +1208,22 @@ export type Database = {
     }
     Functions: {
       get_user_society: { Args: { _user_id: string }; Returns: string }
-      has_role: {
-        Args: {
-          _role: Database["public"]["Enums"]["app_role"]
-          _user_id: string
-        }
-        Returns: boolean
-      }
+      has_role:
+        | {
+            Args: {
+              _role: Database["public"]["Enums"]["app_role"]
+              _user_id: string
+            }
+            Returns: boolean
+          }
+        | {
+            Args: {
+              _role: Database["public"]["Enums"]["app_role"]
+              _society_id: string
+              _user_id: string
+            }
+            Returns: boolean
+          }
       increment_attendance: { Args: { _event_id: string }; Returns: undefined }
     }
     Enums: {

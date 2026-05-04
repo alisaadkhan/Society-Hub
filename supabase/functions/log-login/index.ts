@@ -42,13 +42,13 @@ Deno.serve(async (req) => {
     let lng: number | null = null;
     if (ip) {
       try {
-        const r = await fetch(`http://ip-api.com/json/${encodeURIComponent(ip)}?fields=status,country,city,lat,lon`);
+        const r = await fetch(`https://ipapi.co/${encodeURIComponent(ip)}/json/`);
         const j = await r.json();
-        if (j?.status === "success") {
+        if (!j?.error) {
           city = j.city ?? null;
-          country = j.country ?? null;
-          lat = typeof j.lat === "number" ? j.lat : null;
-          lng = typeof j.lon === "number" ? j.lon : null;
+          country = j.country_name ?? null;
+          lat = typeof j.latitude === "number" ? j.latitude : null;
+          lng = typeof j.longitude === "number" ? j.longitude : null;
         }
       } catch { /* non-fatal */ }
     }
