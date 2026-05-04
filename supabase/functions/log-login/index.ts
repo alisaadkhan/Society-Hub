@@ -1,5 +1,6 @@
 // Edge function: log-login
-// Captures IP, geolocates via ip-api.com (free, no key), writes audit_logs.
+// SECURITY: Requires authenticated JWT; user_id and email derived from token, not body.
+// Geolocation captured server-side and NOT returned in response.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -10,13 +11,27 @@ const corsHeaders = {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   try {
-    const body = await req.json().catch(() => ({}));
-    const { email, user_id } = body ?? {};
-    if (!email || typeof email !== "string") {
-      return new Response(JSON.stringify({ error: "email required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+    const authHeader = req.headers.get("Authorization") ?? "";
+    if (!authHeader.toLowerCase().startsWith("bearer ")) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    const jwt = authHeader.slice(7);
+
+    const supabase = createClient(
+      Deno.env.get("SUPABASE_URL")!,
+      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
+    );
+
+    const { data: userData, error: userErr } = await supabase.auth.getUser(jwt);
+    if (userErr || !userData.user) {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const userId = userData.user.id;
+    const email = userData.user.email ?? "";
 
     const fwd = req.headers.get("x-forwarded-for") ?? "";
     const ip = fwd.split(",")[0].trim() || req.headers.get("cf-connecting-ip") || null;
@@ -38,13 +53,8 @@ Deno.serve(async (req) => {
       } catch { /* non-fatal */ }
     }
 
-    const supabase = createClient(
-      Deno.env.get("SUPABASE_URL")!,
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
-    );
-
     await supabase.from("audit_logs").insert({
-      user_id: user_id ?? null,
+      user_id: userId,
       user_email: email,
       action: "LOGIN",
       ip_address: ip,
@@ -55,11 +65,12 @@ Deno.serve(async (req) => {
       metadata: { ua: req.headers.get("user-agent") ?? null },
     });
 
-    return new Response(JSON.stringify({ ok: true, ip, city, country, lat, lng }), {
+    // Do not leak geolocation back to the caller.
+    return new Response(JSON.stringify({ ok: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
-  } catch (e) {
-    return new Response(JSON.stringify({ error: String(e) }), {
+  } catch (_e) {
+    return new Response(JSON.stringify({ error: "Internal error" }), {
       status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
