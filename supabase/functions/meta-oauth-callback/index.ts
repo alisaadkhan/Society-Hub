@@ -26,9 +26,25 @@ Deno.serve(async (req) => {
   };
 
   if (error) return back({ connected: "0", error });
-  if (!code || !state.includes(":")) return back({ connected: "0", error: "missing_params" });
+  if (!code || !state) return back({ connected: "0", error: "missing_params" });
 
-  const [societyId, userId] = state.split(":");
+  // Verify HMAC-signed state: societyId:userId:nonce:sig
+  const parts = state.split(":");
+  if (parts.length !== 4) return back({ connected: "0", error: "bad_state" });
+  const [societyId, userId, nonce, providedSig] = parts;
+  const stateSecret = Deno.env.get("OAUTH_STATE_SECRET") ?? Deno.env.get("META_APP_SECRET")!;
+  const payload = `${societyId}:${userId}:${nonce}`;
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(stateSecret),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"],
+  );
+  const expectedBuf = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload));
+  const expectedSig = Array.from(new Uint8Array(expectedBuf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  // Constant-time compare
+  if (expectedSig.length !== providedSig.length) return back({ connected: "0", error: "bad_state" });
+  let diff = 0;
+  for (let i = 0; i < expectedSig.length; i++) diff |= expectedSig.charCodeAt(i) ^ providedSig.charCodeAt(i);
+  if (diff !== 0) return back({ connected: "0", error: "bad_state" });
   const APP_ID = Deno.env.get("META_APP_ID");
   const APP_SECRET = Deno.env.get("META_APP_SECRET");
   const REDIRECT_URI = Deno.env.get("META_REDIRECT_URI");
