@@ -116,10 +116,15 @@ Deno.serve(async (req) => {
     if (!locked) continue;
 
     const { data: acct } = await supabase.from("social_accounts")
-      .select("ig_business_account_id, access_token")
+      .select("id, ig_business_account_id")
       .eq("society_id", post.society_id).eq("platform", "INSTAGRAM").maybeSingle();
 
-    if (!acct?.ig_business_account_id || !acct.access_token) {
+    const { data: secret } = acct?.id
+      ? await supabase.from("social_account_secrets").select("access_token").eq("social_account_id", acct.id).maybeSingle()
+      : { data: null } as any;
+    const accessToken = secret?.access_token as string | undefined;
+
+    if (!acct?.ig_business_account_id || !accessToken) {
       await supabase.from("content_posts").update({
         status: "FAILED", last_error: "Instagram not connected",
       }).eq("id", post.id);
@@ -140,7 +145,7 @@ Deno.serve(async (req) => {
 
     try {
       const externalId = await publishToInstagram(
-        acct.ig_business_account_id, acct.access_token, post.image_url, post.caption ?? "",
+        acct.ig_business_account_id, accessToken, post.image_url, post.caption ?? "",
       );
       await supabase.from("content_posts").update({
         status: "PUBLISHED", external_post_id: externalId,
